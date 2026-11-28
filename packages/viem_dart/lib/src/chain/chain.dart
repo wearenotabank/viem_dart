@@ -32,7 +32,8 @@ abstract class ChainContract with _$ChainContract {
 }
 
 /// An EVM chain definition: id, display name, native currency, default RPC
-/// URLs, block explorer, and any well-known contract addresses.
+/// URLs, block explorer, any well-known contract addresses, and, where viem
+/// defines one, the block time and base-fee multiplier.
 @freezed
 abstract class Chain with _$Chain {
   /// Creates a [Chain] definition.
@@ -43,5 +44,13 @@ abstract class Chain with _$Chain {
     required List<String> rpcUrls,
     BlockExplorer? blockExplorer,
     Map<String, ChainContract>? contracts,
+
+    /// The target time between blocks, where viem defines `blockTime` for
+    /// the chain; sets the client's default `cacheTime`.
+    Duration? blockTime,
+
+    /// The factor `estimateFeesPerGas` applies to the base fee, where viem
+    /// defines `fees.baseFeeMultiplier` for the chain (otherwise 1.2).
+    double? baseFeeMultiplier,
   }) = _Chain;
 }

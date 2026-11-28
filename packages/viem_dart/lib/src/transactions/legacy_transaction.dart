@@ -7,7 +7,9 @@ import '../crypto/rlp_item.dart';
 import '../crypto/secp256k1.dart' as secp256k1;
 import '../utils/hex.dart';
 import 'access_list_rlp.dart';
+import 'assert_transaction.dart';
 import 'transaction_envelope.dart';
+import 'transaction_to.dart';
 
 /// RLP-encodes a legacy (pre-EIP-2718) [tx].
 ///
@@ -17,12 +19,17 @@ import 'transaction_envelope.dart';
 /// signed, it's the final submittable encoding, with `v` derived from
 /// [tx].chainId/[tx].yParity (`chainId*2 + 35 + yParity` under EIP-155,
 /// `yParity + 27` otherwise) — see [TransactionEnvelope.legacy]'s doc.
+///
+/// Runs viem's `assertTransactionLegacy` first, as viem's serialiser does
+/// (see [assertTransactionLegacy]); a rejected transaction throws and nothing is
+/// encoded. That covers [hashLegacyTransaction] and [signLegacyTransaction].
 Uint8List serializeLegacyTransaction(LegacyTransaction tx) {
+  assertTransactionLegacy(tx);
   final fields = <RlpItem>[
     RlpItem.bytes(rlpBytesFromBigInt(tx.nonce)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.gasPrice)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.gasLimit)),
-    RlpItem.bytes(tx.to == null ? Uint8List(0) : hexToBytes(tx.to!)),
+    RlpItem.bytes(transactionToBytes(tx.to)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.value)),
     RlpItem.bytes(tx.data),
   ];

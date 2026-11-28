@@ -12,9 +12,12 @@ import 'client.dart';
 /// understands them.
 class TestClient extends PublicClient {
   /// Creates a [TestClient] over [transport], with an optional [chain].
-  TestClient({required super.transport, super.chain});
+  TestClient({required super.transport, super.chain, super.cacheTime});
 }
 
 /// Creates a [TestClient] for driving a local test node.
-TestClient createTestClient({required Transport transport, Chain? chain}) =>
-    TestClient(transport: transport, chain: chain);
+TestClient createTestClient({
+  required Transport transport,
+  Chain? chain,
+  Duration? cacheTime,
+}) => TestClient(transport: transport, chain: chain, cacheTime: cacheTime);

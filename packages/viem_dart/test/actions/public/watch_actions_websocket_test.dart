@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:viem_dart/abi.dart';
+import 'package:viem_dart/utils.dart';
 import 'package:viem_dart/viem_dart.dart';
 
 /// A minimal fake JSON-RPC-over-WebSocket node: [onSubscribe] is called
@@ -239,5 +241,67 @@ void main() {
         expect(await pendingTx, ['0xtx1']);
       },
     );
+  });
+
+  group('watchContractEvent over WebSocketTransport, a malformed log', () {
+    final erc721 =
+        parseAbiItem(
+              'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)',
+            )
+            as AbiEvent;
+    const token = '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB';
+    final from = padHex('0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed');
+    final to = padHex('0xfb6916095ca1df60bb79ce92ce3ea74c37c5d359');
+    final signature = encodeEventTopics(erc721).first!;
+    Map<String, Object?> log(List<String> topics, String data) => {
+      'address': token,
+      'topics': topics,
+      'data': data,
+    };
+    final malformed = [
+      // A 31-byte topic: nothing decodes.
+      log([signature, from, '0x${'00' * 31}', padHex('0x7')], '0x'),
+      // Data that is not hex, every topic present.
+      log([signature, from, to], '0xzz'),
+      // Another event, and no topics.
+      log([padHex('0x1234'), from, to, padHex('0x7')], '0x'),
+      log(<String>[], '0x'),
+    ];
+    final fitting = log([signature, from, to, padHex('0x7')], '0x');
+
+    late _FakeSubscriptionServer server;
+    late WebSocketTransport transport;
+    tearDown(() async {
+      await transport.close();
+      await server.stop();
+    });
+
+    Future<void> open() async {
+      server = _FakeSubscriptionServer((type, args) => [...malformed, fitting]);
+      await server.start();
+      transport = WebSocketTransport(server.url);
+    }
+
+    test('with strict: false the stream stays open', () async {
+      await open();
+      final events = await PublicClient(transport: transport)
+          .watchContractEvent(address: token, event: erc721)
+          .take(3)
+          .toList()
+          .timeout(const Duration(seconds: 5));
+      expect(events[0], isEmpty);
+      expect(events[1].keys, ['from', 'to']);
+      expect(events[2]['tokenId'], BigInt.from(7));
+    });
+
+    test('with strict: true the stream stays open', () async {
+      await open();
+      final events = await PublicClient(transport: transport)
+          .watchContractEvent(address: token, event: erc721, strict: true)
+          .take(1)
+          .toList()
+          .timeout(const Duration(seconds: 5));
+      expect(events.single['tokenId'], BigInt.from(7));
+    });
   });
 }

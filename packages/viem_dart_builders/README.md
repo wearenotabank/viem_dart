@@ -89,7 +89,12 @@ dart run build_runner build --delete-conflicting-outputs
   event class, not its "real" mapped type: `viem_dart`'s own log decoder
   can only recover that field's `keccak256` topic hash from a log, never
   the original value — a fundamental EVM limitation, not something this
-  generator can work around.
+  generator can work around. Both take `strict` (default `false`, as in
+  viem): a log that does not fit the event is kept when it still decodes
+  into every field of the event class (an indexed `bytes`, array or tuple
+  parameter must come out as a topic hash, not as a value read from the
+  data) and skipped otherwise; with
+  `strict: true` it is skipped. Neither fails the call or closes the stream.
 - **Tuple/struct data classes** — every unique `tuple` shape in the ABI
   (deduped structurally, so two fields with the same shape share one
   class) gets its own generated immutable data class: `const` constructor,

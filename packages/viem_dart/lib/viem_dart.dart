@@ -29,16 +29,20 @@ export 'src/client/transaction_request.dart';
 export 'src/client/wallet_client.dart';
 export 'src/contract/contract.dart';
 export 'src/errors/abi_error.dart';
+export 'src/errors/address_error.dart';
 export 'src/errors/account_error.dart';
 export 'src/errors/base_error.dart';
 export 'src/errors/contract_error.dart';
+export 'src/errors/cursor_error.dart';
 export 'src/errors/ens_error.dart';
+export 'src/errors/node_error.dart';
 export 'src/errors/rpc_error.dart';
 export 'src/errors/state_override_error.dart';
 export 'src/errors/transaction_error.dart';
 export 'src/ens/ens_actions.dart';
 export 'src/ens/universal_resolver.dart';
 export 'src/transactions/access_list.dart';
+export 'src/transactions/assert_transaction.dart';
 export 'src/transactions/authorization.dart';
 export 'src/transactions/authorization_rlp.dart'
     show authorizationMagic, hashAuthorization;
@@ -61,4 +65,4 @@ export 'src/transports/websocket_transport.dart';
 /// Package version. `melos version` does not touch it: set it by hand to the
 /// `version:` in this package's `pubspec.yaml` when cutting a release
 /// (`docs/release.md`); `test/viem_dart_test.dart` fails if the two differ.
-const String viemDartVersion = '0.1.0';
+const String viemDartVersion = '0.2.0';

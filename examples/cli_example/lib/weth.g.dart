@@ -173,6 +173,7 @@ class WethContract {
     String fromBlockTag = 'earliest',
     BigInt? toBlockNumber,
     String toBlockTag = 'latest',
+    bool strict = false,
   }) async {
     final maps = await client.getContractEvents(
       address: address,
@@ -190,16 +191,19 @@ class WethContract {
       fromBlockTag: fromBlockTag,
       toBlockNumber: toBlockNumber,
       toBlockTag: toBlockTag,
+      strict: strict,
     );
-    return maps
-        .map(
-          (m) => TransferEvent(
+    return [
+      for (final m in maps)
+        if (m.containsKey('from') &&
+            m.containsKey('to') &&
+            m.containsKey('value'))
+          TransferEvent(
             from: m['from'] as String,
             to: m['to'] as String,
             value: m['value'] as BigInt,
           ),
-        )
-        .toList();
+    ];
   }
 
   /// Watches for new `Transfer` events.
@@ -207,26 +211,36 @@ class WethContract {
     String? from,
     String? to,
     Duration pollingInterval = const Duration(seconds: 4),
-  }) async* {
-    await for (final m in client.watchContractEvent(
-      address: address,
-      event: const AbiEvent(
-        name: 'Transfer',
-        inputs: [
-          AbiParameter(name: 'from', type: 'address', indexed: true),
-          AbiParameter(name: 'to', type: 'address', indexed: true),
-          AbiParameter(name: 'value', type: 'uint256', indexed: false),
-        ],
-        anonymous: false,
-      ),
-      args: {'from': ?from, 'to': ?to},
-      pollingInterval: pollingInterval,
-    )) {
-      yield TransferEvent(
-        from: m['from'] as String,
-        to: m['to'] as String,
-        value: m['value'] as BigInt,
-      );
-    }
+    bool strict = false,
+  }) {
+    return client
+        .watchContractEvent(
+          address: address,
+          event: const AbiEvent(
+            name: 'Transfer',
+            inputs: [
+              AbiParameter(name: 'from', type: 'address', indexed: true),
+              AbiParameter(name: 'to', type: 'address', indexed: true),
+              AbiParameter(name: 'value', type: 'uint256', indexed: false),
+            ],
+            anonymous: false,
+          ),
+          args: {'from': ?from, 'to': ?to},
+          pollingInterval: pollingInterval,
+          strict: strict,
+        )
+        .where(
+          (m) =>
+              m.containsKey('from') &&
+              m.containsKey('to') &&
+              m.containsKey('value'),
+        )
+        .map(
+          (m) => TransferEvent(
+            from: m['from'] as String,
+            to: m['to'] as String,
+            value: m['value'] as BigInt,
+          ),
+        );
   }
 }

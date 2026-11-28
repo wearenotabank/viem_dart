@@ -212,7 +212,9 @@ void main() {
           withOwner: true,
         );
         final signature = sign(hash, owner.privateKey);
-        final laterBlock = await client.getBlockNumber();
+        final laterBlock = await client.getBlockNumber(
+          cacheTime: Duration.zero,
+        );
 
         // No code at `later` a block before it was deployed.
         expect(

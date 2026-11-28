@@ -78,6 +78,8 @@ void main() {
           DartFormatter(
             languageVersion: DartFormatter.latestLanguageVersion,
           ).format('''
+import 'dart:typed_data';
+
 import 'package:viem_dart/abi.dart';
 import 'package:viem_dart/viem_dart.dart';
 

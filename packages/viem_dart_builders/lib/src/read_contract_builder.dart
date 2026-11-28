@@ -44,6 +44,7 @@ ReadContractResult buildReadContractClass({
   required List<AbiFunction> functions,
   required List<AbiEvent> events,
   required TypeMapper typeMapper,
+  List<AbiError> errors = const [],
 }) {
   final readFunctions = functions
       .where((f) => f.stateMutability == 'view' || f.stateMutability == 'pure')
@@ -97,7 +98,12 @@ ReadContractResult buildReadContractClass({
       )
       ..methods.addAll([
         for (var i = 0; i < readFunctions.length; i++)
-          buildReadMethod(readFunctions[i], methodNames[i], typeMapper),
+          buildReadMethod(
+            readFunctions[i],
+            methodNames[i],
+            typeMapper,
+            errors: errors,
+          ),
         ...eventMethods.contractMethods,
       ]),
   );
@@ -111,7 +117,12 @@ ReadContractResult buildReadContractClass({
 /// Builds a single typed read method for ABI function [fn], named
 /// [methodName] (already disambiguated against sibling overloads — see
 /// [uniqueNames]).
-Method buildReadMethod(AbiFunction fn, String methodName, TypeMapper mapper) {
+Method buildReadMethod(
+  AbiFunction fn,
+  String methodName,
+  TypeMapper mapper, {
+  List<AbiError> errors = const [],
+}) {
   final inputNames = uniqueNames(
     fn.inputs.map((p) => p.name).toList(),
     fallbackPrefix: 'arg',
@@ -156,7 +167,7 @@ Method buildReadMethod(AbiFunction fn, String methodName, TypeMapper mapper) {
             ..defaultTo = literalString('latest').code,
         ),
       ])
-      ..body = _readMethodBody(fn, inputNames, outputNames, mapper),
+      ..body = _readMethodBody(fn, inputNames, outputNames, mapper, errors),
   );
 }
 
@@ -187,6 +198,7 @@ Code _readMethodBody(
   List<String> inputNames,
   List<String> outputNames,
   TypeMapper mapper,
+  List<AbiError> errors,
 ) {
   final argsList = inputNames.map((n) => n).join(', ');
   final callSource =
@@ -195,7 +207,8 @@ Code _readMethodBody(
       'abi: ${_abiFunctionExprSource(fn)}, '
       'args: [$argsList], '
       'blockNumber: blockNumber, '
-      'blockTag: blockTag)';
+      'blockTag: blockTag'
+      '${errors.isEmpty ? '' : ', errors: ${_abiErrorsExprSource(errors)}'})';
 
   if (fn.outputs.isEmpty) {
     return Code('$callSource;');
@@ -223,4 +236,10 @@ Code _readMethodBody(
 /// `if`-free single return), so the ABI literal needs to be a string too.
 String _abiFunctionExprSource(AbiFunction fn) => abiFunctionLiteral(
   fn,
+).accept(DartEmitter(useNullSafetySyntax: true)).toString();
+
+/// Renders the `const [AbiError(...), ...]` list a read passes so that a
+/// revert is decoded against the ABI's custom errors, as source text.
+String _abiErrorsExprSource(List<AbiError> errors) => literalConstList(
+  errors.map(abiErrorLiteral).toList(),
 ).accept(DartEmitter(useNullSafetySyntax: true)).toString();

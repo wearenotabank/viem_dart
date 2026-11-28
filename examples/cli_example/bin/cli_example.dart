@@ -59,20 +59,11 @@ Future<void> _demoMulticall(PublicClient client) async {
 
   final results = await client.multicall(
     calls: [
-      (address: _wethAddress, abi: nameFn, args: const [], allowFailure: false),
-      (
-        address: _wethAddress,
-        abi: symbolFn,
-        args: const [],
-        allowFailure: false,
-      ),
-      (
-        address: _wethAddress,
-        abi: decimalsFn,
-        args: const [],
-        allowFailure: false,
-      ),
+      MulticallCall(address: _wethAddress, abi: nameFn),
+      MulticallCall(address: _wethAddress, abi: symbolFn),
+      MulticallCall(address: _wethAddress, abi: decimalsFn),
     ],
+    allowFailure: false,
   );
 
   final name = results[0].result;

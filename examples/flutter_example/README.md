@@ -17,6 +17,9 @@ SDK's pinned `test_api` version conflicts with `viem_dart`'s own `test`
 dev-dependency under a single pub workspace resolution, so this app resolves
 independently via a `path:` dependency instead.
 
+Requires Flutter 3.47.0 or newer (Dart 3.13 or newer): the Material widgets come
+from the `material_ui` package, which Flutter moved them to.
+
 ## Run
 
 ```sh

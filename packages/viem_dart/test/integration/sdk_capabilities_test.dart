@@ -537,8 +537,8 @@ void main() {
     });
 
     group('8. multicall aggregation', () {
-      test('aggregates calls, reports a failed call as data and propagates a '
-          'required one', () async {
+      test('aggregates calls, reports a failed call as data and throws it '
+          'without allowFailure', () async {
         final probe = await deploy(probeBytecode);
         final multicall = await deploy(aggregate3Bytecode);
         final hash = await deployer.writeContract(
@@ -551,24 +551,9 @@ void main() {
         final results = await client.multicall(
           multicallAddress: multicall,
           calls: [
-            (
-              address: probe,
-              abi: _getStored,
-              args: const [],
-              allowFailure: false,
-            ),
-            (
-              address: probe,
-              abi: _getStored,
-              args: const [],
-              allowFailure: false,
-            ),
-            (
-              address: probe,
-              abi: _failWithReason,
-              args: const [],
-              allowFailure: true,
-            ),
+            MulticallCall(address: probe, abi: _getStored),
+            MulticallCall(address: probe, abi: _getStored),
+            MulticallCall(address: probe, abi: _failWithReason),
           ],
         );
 
@@ -577,21 +562,24 @@ void main() {
         expect(results[1].result, BigInt.from(9));
         expect(results[2].success, isFalse);
         // The failed call's revert data is kept: Error(string) "boom".
-        expect(bytesToHex(results[2].returnData), startsWith('0x08c379a0'));
+        final failure = results[2].error! as ContractFunctionExecutionError;
+        expect((failure.cause as ContractFunctionRevertedError).reason, 'boom');
 
+        // Without allowFailure the failed call's own error is thrown, not
+        // Multicall3's "call failed".
         await expectLater(
           client.multicall(
             multicallAddress: multicall,
-            calls: [
-              (
-                address: probe,
-                abi: _failWithReason,
-                args: const [],
-                allowFailure: false,
-              ),
-            ],
+            allowFailure: false,
+            calls: [MulticallCall(address: probe, abi: _failWithReason)],
           ),
-          throwsA(isA<RpcError>()),
+          throwsA(
+            isA<ContractFunctionExecutionError>().having(
+              (e) => e.cause,
+              'the revert',
+              isA<ContractFunctionRevertedError>(),
+            ),
+          ),
         );
         // Sanity: the raw aggregate3 ABI is the one Multicall3 uses.
         expect(
@@ -625,9 +613,9 @@ void main() {
     group('9. getBlockNumber and block-tagged reads', () {
       test('getBlockNumber follows mined blocks; reads by tag and number '
           'agree', () async {
-        final before = await client.getBlockNumber();
+        final before = await client.getBlockNumber(cacheTime: Duration.zero);
         await testClient.mine(blocks: 2);
-        final after = await client.getBlockNumber();
+        final after = await client.getBlockNumber(cacheTime: Duration.zero);
         expect(after - before, BigInt.two);
 
         final latest = await client.getBlock();
@@ -671,7 +659,10 @@ void main() {
           final url = Uri.parse('https://rpc.integrator.example/v1/key');
           final spy = PublicClient(transport: HttpTransport(url, client: mock));
 
-          expect(await spy.getBlockNumber(), BigInt.from(42));
+          expect(
+            await spy.getBlockNumber(cacheTime: Duration.zero),
+            BigInt.from(42),
+          );
           expect(seen, [url]);
         },
       );
@@ -718,6 +709,41 @@ void main() {
 
     group('failure path', () {
       test(
+        'readContract and simulateContract wrap a real revert as viem does',
+        () async {
+          final probe = await deploy(probeBytecode);
+
+          for (final action in [
+            () => client.readContract(address: probe, abi: _failWithReason),
+            () => client.simulateContract(address: probe, abi: _failWithReason),
+          ]) {
+            try {
+              await action();
+              fail('expected the call to revert');
+            } on ContractFunctionExecutionError catch (error) {
+              expect(error.functionName, _failWithReason.name);
+              final revert = error.cause as ContractFunctionRevertedError;
+              expect(revert.reason, 'boom');
+              expect(bytesToHex(revert.raw!), startsWith('0x08c379a0'));
+            }
+          }
+
+          try {
+            await client.readContract(
+              address: probe,
+              abi: _failWithCustom,
+              errors: [_nope],
+            );
+            fail('expected the call to revert');
+          } on ContractFunctionExecutionError catch (error) {
+            final revert = error.cause as ContractFunctionRevertedError;
+            expect(revert.data!.errorName, _nope.name);
+            expect(revert.data!.args, [BigInt.from(42)]);
+          }
+        },
+      );
+
+      test(
         'a revert surfaces as an RpcError that carries the revert data',
         () async {
           final probe = await deploy(probeBytecode);
@@ -751,12 +777,15 @@ void main() {
   });
 }
 
-/// Runs [action], which must revert, and returns the [RpcError] it threw.
+/// Runs [action], which must revert, and returns the [RpcError] at the end
+/// of the error it threw (the actions wrap it, as viem's do).
 Future<RpcError> _revertOf(Future<Object?> Function() action) async {
   try {
     await action();
-  } on RpcError catch (error) {
-    return error;
+  } on ViemError catch (error) {
+    final rpcError = error.walk((e) => e is RpcError);
+    if (rpcError is RpcError) return rpcError;
+    rethrow;
   }
   fail('expected the call to revert');
 }

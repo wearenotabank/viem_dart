@@ -14,3 +14,5 @@ export 'src/abi/event_log.dart';
 export 'src/abi/function_data.dart';
 export 'src/abi/human_readable/parse_abi.dart';
 export 'src/errors/abi_error.dart';
+export 'src/errors/address_error.dart';
+export 'src/errors/cursor_error.dart';

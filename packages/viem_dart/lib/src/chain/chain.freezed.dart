@@ -798,7 +798,11 @@ as int?,
 /// @nodoc
 mixin _$Chain {
 
- int get id; String get name; NativeCurrency get nativeCurrency; List<String> get rpcUrls; BlockExplorer? get blockExplorer; Map<String, ChainContract>? get contracts;
+ int get id; String get name; NativeCurrency get nativeCurrency; List<String> get rpcUrls; BlockExplorer? get blockExplorer; Map<String, ChainContract>? get contracts;/// The target time between blocks, where viem defines `blockTime` for
+/// the chain; sets the client's default `cacheTime`.
+ Duration? get blockTime;/// The factor `estimateFeesPerGas` applies to the base fee, where viem
+/// defines `fees.baseFeeMultiplier` for the chain (otherwise 1.2).
+ double? get baseFeeMultiplier;
 /// Create a copy of Chain
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -809,16 +813,16 @@ $ChainCopyWith<Chain> get copyWith => _$ChainCopyWithImpl<Chain>(this as Chain, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Chain&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.nativeCurrency, nativeCurrency) || other.nativeCurrency == nativeCurrency)&&const DeepCollectionEquality().equals(other.rpcUrls, rpcUrls)&&(identical(other.blockExplorer, blockExplorer) || other.blockExplorer == blockExplorer)&&const DeepCollectionEquality().equals(other.contracts, contracts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Chain&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.nativeCurrency, nativeCurrency) || other.nativeCurrency == nativeCurrency)&&const DeepCollectionEquality().equals(other.rpcUrls, rpcUrls)&&(identical(other.blockExplorer, blockExplorer) || other.blockExplorer == blockExplorer)&&const DeepCollectionEquality().equals(other.contracts, contracts)&&(identical(other.blockTime, blockTime) || other.blockTime == blockTime)&&(identical(other.baseFeeMultiplier, baseFeeMultiplier) || other.baseFeeMultiplier == baseFeeMultiplier));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,nativeCurrency,const DeepCollectionEquality().hash(rpcUrls),blockExplorer,const DeepCollectionEquality().hash(contracts));
+int get hashCode => Object.hash(runtimeType,id,name,nativeCurrency,const DeepCollectionEquality().hash(rpcUrls),blockExplorer,const DeepCollectionEquality().hash(contracts),blockTime,baseFeeMultiplier);
 
 @override
 String toString() {
-  return 'Chain(id: $id, name: $name, nativeCurrency: $nativeCurrency, rpcUrls: $rpcUrls, blockExplorer: $blockExplorer, contracts: $contracts)';
+  return 'Chain(id: $id, name: $name, nativeCurrency: $nativeCurrency, rpcUrls: $rpcUrls, blockExplorer: $blockExplorer, contracts: $contracts, blockTime: $blockTime, baseFeeMultiplier: $baseFeeMultiplier)';
 }
 
 
@@ -829,7 +833,7 @@ abstract mixin class $ChainCopyWith<$Res>  {
   factory $ChainCopyWith(Chain value, $Res Function(Chain) _then) = _$ChainCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, NativeCurrency nativeCurrency, List<String> rpcUrls, BlockExplorer? blockExplorer, Map<String, ChainContract>? contracts
+ int id, String name, NativeCurrency nativeCurrency, List<String> rpcUrls, BlockExplorer? blockExplorer, Map<String, ChainContract>? contracts, Duration? blockTime, double? baseFeeMultiplier
 });
 
 
@@ -846,7 +850,7 @@ class _$ChainCopyWithImpl<$Res>
 
 /// Create a copy of Chain
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? nativeCurrency = null,Object? rpcUrls = null,Object? blockExplorer = freezed,Object? contracts = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? nativeCurrency = null,Object? rpcUrls = null,Object? blockExplorer = freezed,Object? contracts = freezed,Object? blockTime = freezed,Object? baseFeeMultiplier = freezed,}) {
   return _then(Chain(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -854,7 +858,9 @@ as String,nativeCurrency: null == nativeCurrency ? _self.nativeCurrency : native
 as NativeCurrency,rpcUrls: null == rpcUrls ? _self.rpcUrls : rpcUrls // ignore: cast_nullable_to_non_nullable
 as List<String>,blockExplorer: freezed == blockExplorer ? _self.blockExplorer : blockExplorer // ignore: cast_nullable_to_non_nullable
 as BlockExplorer?,contracts: freezed == contracts ? _self.contracts : contracts // ignore: cast_nullable_to_non_nullable
-as Map<String, ChainContract>?,
+as Map<String, ChainContract>?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable
+as Duration?,baseFeeMultiplier: freezed == baseFeeMultiplier ? _self.baseFeeMultiplier : baseFeeMultiplier // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 /// Create a copy of Chain
@@ -960,10 +966,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts,  Duration? blockTime,  double? baseFeeMultiplier)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Chain() when $default != null:
-return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts);case _:
+return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts,_that.blockTime,_that.baseFeeMultiplier);case _:
   return orElse();
 
 }
@@ -981,10 +987,10 @@ return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts,  Duration? blockTime,  double? baseFeeMultiplier)  $default,) {final _that = this;
 switch (_that) {
 case _Chain():
-return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts);case _:
+return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts,_that.blockTime,_that.baseFeeMultiplier);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1001,10 +1007,10 @@ return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  NativeCurrency nativeCurrency,  List<String> rpcUrls,  BlockExplorer? blockExplorer,  Map<String, ChainContract>? contracts,  Duration? blockTime,  double? baseFeeMultiplier)?  $default,) {final _that = this;
 switch (_that) {
 case _Chain() when $default != null:
-return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts);case _:
+return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blockExplorer,_that.contracts,_that.blockTime,_that.baseFeeMultiplier);case _:
   return null;
 
 }
@@ -1016,7 +1022,7 @@ return $default(_that.id,_that.name,_that.nativeCurrency,_that.rpcUrls,_that.blo
 
 
 class _Chain implements Chain {
-  const _Chain({required this.id, required this.name, required this.nativeCurrency, required  List<String> rpcUrls, this.blockExplorer,  Map<String, ChainContract>? contracts}): _rpcUrls = rpcUrls,_contracts = contracts;
+  const _Chain({required this.id, required this.name, required this.nativeCurrency, required  List<String> rpcUrls, this.blockExplorer,  Map<String, ChainContract>? contracts, this.blockTime, this.baseFeeMultiplier}): _rpcUrls = rpcUrls,_contracts = contracts;
   
 
 @override final  int id;
@@ -1039,6 +1045,12 @@ class _Chain implements Chain {
   return EqualUnmodifiableMapView(value);
 }
 
+/// The target time between blocks, where viem defines `blockTime` for
+/// the chain; sets the client's default `cacheTime`.
+@override final  Duration? blockTime;
+/// The factor `estimateFeesPerGas` applies to the base fee, where viem
+/// defines `fees.baseFeeMultiplier` for the chain (otherwise 1.2).
+@override final  double? baseFeeMultiplier;
 
 /// Create a copy of Chain
 /// with the given fields replaced by the non-null parameter values.
@@ -1050,16 +1062,16 @@ _$ChainCopyWith<_Chain> get copyWith => __$ChainCopyWithImpl<_Chain>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Chain&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.nativeCurrency, nativeCurrency) || other.nativeCurrency == nativeCurrency)&&const DeepCollectionEquality().equals(other._rpcUrls, _rpcUrls)&&(identical(other.blockExplorer, blockExplorer) || other.blockExplorer == blockExplorer)&&const DeepCollectionEquality().equals(other._contracts, _contracts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Chain&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.nativeCurrency, nativeCurrency) || other.nativeCurrency == nativeCurrency)&&const DeepCollectionEquality().equals(other._rpcUrls, _rpcUrls)&&(identical(other.blockExplorer, blockExplorer) || other.blockExplorer == blockExplorer)&&const DeepCollectionEquality().equals(other._contracts, _contracts)&&(identical(other.blockTime, blockTime) || other.blockTime == blockTime)&&(identical(other.baseFeeMultiplier, baseFeeMultiplier) || other.baseFeeMultiplier == baseFeeMultiplier));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,nativeCurrency,const DeepCollectionEquality().hash(_rpcUrls),blockExplorer,const DeepCollectionEquality().hash(_contracts));
+int get hashCode => Object.hash(runtimeType,id,name,nativeCurrency,const DeepCollectionEquality().hash(_rpcUrls),blockExplorer,const DeepCollectionEquality().hash(_contracts),blockTime,baseFeeMultiplier);
 
 @override
 String toString() {
-  return 'Chain(id: $id, name: $name, nativeCurrency: $nativeCurrency, rpcUrls: $rpcUrls, blockExplorer: $blockExplorer, contracts: $contracts)';
+  return 'Chain(id: $id, name: $name, nativeCurrency: $nativeCurrency, rpcUrls: $rpcUrls, blockExplorer: $blockExplorer, contracts: $contracts, blockTime: $blockTime, baseFeeMultiplier: $baseFeeMultiplier)';
 }
 
 
@@ -1070,7 +1082,7 @@ abstract mixin class _$ChainCopyWith<$Res> implements $ChainCopyWith<$Res> {
   factory _$ChainCopyWith(_Chain value, $Res Function(_Chain) _then) = __$ChainCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, NativeCurrency nativeCurrency, List<String> rpcUrls, BlockExplorer? blockExplorer, Map<String, ChainContract>? contracts
+ int id, String name, NativeCurrency nativeCurrency, List<String> rpcUrls, BlockExplorer? blockExplorer, Map<String, ChainContract>? contracts, Duration? blockTime, double? baseFeeMultiplier
 });
 
 
@@ -1087,7 +1099,7 @@ class __$ChainCopyWithImpl<$Res>
 
 /// Create a copy of Chain
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? nativeCurrency = null,Object? rpcUrls = null,Object? blockExplorer = freezed,Object? contracts = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? nativeCurrency = null,Object? rpcUrls = null,Object? blockExplorer = freezed,Object? contracts = freezed,Object? blockTime = freezed,Object? baseFeeMultiplier = freezed,}) {
   return _then(_Chain(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -1095,7 +1107,9 @@ as String,nativeCurrency: null == nativeCurrency ? _self.nativeCurrency : native
 as NativeCurrency,rpcUrls: null == rpcUrls ? _self._rpcUrls : rpcUrls // ignore: cast_nullable_to_non_nullable
 as List<String>,blockExplorer: freezed == blockExplorer ? _self.blockExplorer : blockExplorer // ignore: cast_nullable_to_non_nullable
 as BlockExplorer?,contracts: freezed == contracts ? _self._contracts : contracts // ignore: cast_nullable_to_non_nullable
-as Map<String, ChainContract>?,
+as Map<String, ChainContract>?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable
+as Duration?,baseFeeMultiplier: freezed == baseFeeMultiplier ? _self.baseFeeMultiplier : baseFeeMultiplier // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

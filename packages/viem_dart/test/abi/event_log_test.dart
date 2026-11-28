@@ -107,7 +107,7 @@ void main() {
     });
 
     test(
-      'rejects a log whose topics[0] does not match the event signature',
+      'throws AbiEventSignatureNotFoundError for a log whose topics[0] does not match the event signature',
       () {
         final data = Uint8List(0);
         expect(
@@ -120,7 +120,13 @@ void main() {
             ],
             data: data,
           ),
-          throwsFormatException,
+          throwsA(
+            isA<AbiEventSignatureNotFoundError>().having(
+              (e) => e.signature,
+              'signature',
+              '0x${'00' * 32}',
+            ),
+          ),
         );
       },
     );
@@ -152,5 +158,169 @@ void main() {
         );
       },
     );
+  });
+
+  group('encodeEventTopics with hex text (viem parity)', () {
+    final hashEvent =
+        parseAbiItem(
+              'event Seen(bytes32 indexed id, bytes indexed blob, uint256 n)',
+            )
+            as AbiEvent;
+    final id = Uint8List.fromList(List.generate(32, (i) => i + 1));
+
+    test('a bytes32 argument may be hex text, same topic as Uint8List', () {
+      final fromHex = encodeEventTopics(hashEvent, {'id': bytesToHex(id)});
+      final fromBytes = encodeEventTopics(hashEvent, {'id': id});
+      expect(fromHex[1], bytesToHex(id));
+      expect(fromHex, fromBytes);
+    });
+
+    test('a bytes argument may be hex text, hashed over its bytes', () {
+      final blob = Uint8List.fromList([1, 2, 3]);
+      final fromHex = encodeEventTopics(hashEvent, {'blob': '0x010203'});
+      expect(fromHex[2], bytesToHex(keccak256(blob)));
+    });
+
+    test('a bytesN argument that is not hex text is rejected', () {
+      final event = parseAbiItem('event S(bytes1 indexed a)') as AbiEvent;
+      // `int.parse` would take a sign, turning these into 0xff / 0x0f.
+      for (final bad in ['0x-1', '0x+f', '0xzz', 'ff']) {
+        expect(
+          () => encodeEventTopics(event, {'a': bad}),
+          throwsArgumentError,
+          reason: bad,
+        );
+      }
+      expect(encodeEventTopics(event, {'a': '0xff'})[1], '0xff${'00' * 31}');
+    });
+
+    test(
+      'a bytes argument that is not hex is hashed as UTF-8, like toBytes',
+      () {
+        final topics = encodeEventTopics(hashEvent, {'blob': 'hi'});
+        expect(
+          topics[2],
+          bytesToHex(keccak256(Uint8List.fromList(utf8.encode('hi')))),
+        );
+      },
+    );
+  });
+
+  group('decodeEventLog strict mode (viem parity)', () {
+    final event =
+        parseAbiItem(
+              'event Moved(address indexed from, address indexed to, uint256 value)',
+            )
+            as AbiEvent;
+    final signature = encodeEventTopics(event).first!;
+    final fromTopic = padHex(from.toLowerCase());
+    final toTopic = padHex(to.toLowerCase());
+    final valueData = encodeAbiParameters(
+      const [AbiParameter(name: 'value', type: 'uint256')],
+      [BigInt.from(5)],
+    );
+
+    test('strict (the default) throws when a topic is missing', () {
+      expect(
+        () => decodeEventLog(
+          event,
+          topics: [signature, fromTopic],
+          data: valueData,
+        ),
+        throwsA(isA<DecodeLogTopicsMismatchError>()),
+      );
+    });
+
+    test('strict throws when the data is missing or too short', () {
+      expect(
+        () => decodeEventLog(
+          event,
+          topics: [signature, fromTopic, toTopic],
+          data: Uint8List(0),
+        ),
+        throwsA(isA<DecodeLogDataMismatchError>()),
+      );
+      expect(
+        () => decodeEventLog(
+          event,
+          topics: [signature, fromTopic, toTopic],
+          data: Uint8List(8),
+        ),
+        throwsA(isA<DecodeLogDataMismatchError>()),
+      );
+    });
+
+    test('non-strict keeps a log with too few topics, reading from data', () {
+      final decoded = decodeEventLog(
+        event,
+        topics: [signature, fromTopic],
+        data: encodeAbiParameters(
+          const [
+            AbiParameter(name: 'to', type: 'address'),
+            AbiParameter(name: 'value', type: 'uint256'),
+          ],
+          [to, BigInt.from(5)],
+        ),
+        strict: false,
+      );
+      expect(decoded, {'from': from, 'to': to, 'value': BigInt.from(5)});
+    });
+
+    test(
+      'non-strict keeps the topics of a log whose data cannot be decoded',
+      () {
+        final text =
+            parseAbiItem('event Said(address indexed from, string s)')
+                as AbiEvent;
+        final data = Uint8List.fromList(
+          encodeAbiParameters(
+            const [AbiParameter(name: 's', type: 'string')],
+            ['hello'],
+          ),
+        );
+        final cut = data.sublist(0, 40); // length word and offset cut short
+        final topics = [encodeEventTopics(text).first!, fromTopic];
+        expect(decodeEventLog(text, topics: topics, data: cut, strict: false), {
+          'from': from,
+        });
+        expect(
+          () => decodeEventLog(text, topics: topics, data: cut),
+          throwsA(isA<DecodeLogDataMismatchError>()),
+        );
+      },
+    );
+
+    test('non-strict keeps the topics of a log whose data is missing', () {
+      final decoded = decodeEventLog(
+        event,
+        topics: [signature, fromTopic, toTopic],
+        data: Uint8List(0),
+        strict: false,
+      );
+      expect(decoded, {'from': from, 'to': to});
+    });
+
+    test('non-strict keeps the topics of a log whose data is too short', () {
+      final decoded = decodeEventLog(
+        event,
+        topics: [signature, fromTopic, toTopic],
+        data: Uint8List(8),
+        strict: false,
+      );
+      expect(decoded, {'from': from, 'to': to});
+    });
+
+    test('a log that fits decodes the same in both modes', () {
+      final topics = [signature, fromTopic, toTopic];
+      final strict = decodeEventLog(event, topics: topics, data: valueData);
+      final lax = decodeEventLog(
+        event,
+        topics: topics,
+        data: valueData,
+        strict: false,
+      );
+      expect(lax, strict);
+      expect(strict['value'], BigInt.from(5));
+    });
   });
 }

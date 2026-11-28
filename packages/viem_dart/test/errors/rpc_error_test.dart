@@ -28,6 +28,139 @@ void main() {
       expect(error.code, -32603);
     });
 
+    test('keeps the node message of a typed error in details', () {
+      final error = RpcError.fromResponse(
+        code: -32603,
+        rpcMessage: 'execution reverted: no funds',
+        data: '0x08c379a0',
+      );
+      expect(error, isA<InternalRpcError>());
+      expect(error.details, 'execution reverted: no funds');
+      expect(error.data, '0x08c379a0');
+    });
+
+    test('prints the node message of a typed error as a Details line', () {
+      final error = RpcError.fromResponse(
+        code: -32603,
+        rpcMessage: 'execution reverted: no funds',
+        data: '0x08c379a0',
+      );
+      expect(error.toString(), contains('An internal error was received.'));
+      expect(error.toString(), contains('Code: -32603'));
+      expect(
+        error.toString(),
+        contains('Details: execution reverted: no funds'),
+      );
+    });
+
+    test('prints no Details line when it would repeat the message', () {
+      final error = RpcError.fromResponse(code: -32000, rpcMessage: 'boom');
+      expect(error.toString(), isNot(contains('Details:')));
+    });
+
+    group('revertData', () {
+      test('is the data itself when it is a string', () {
+        final error = RpcError.fromResponse(
+          code: 3,
+          rpcMessage: 'x',
+          data: '0x08c379a0',
+        );
+        expect(error.revertData, '0x08c379a0');
+      });
+
+      test('is the data entry of an object, as viem reads data.data', () {
+        final error = RpcError.fromResponse(
+          code: -32603,
+          rpcMessage: 'x',
+          data: {'message': 'm', 'data': '0x08c379a0'},
+        );
+        expect(error.revertData, '0x08c379a0');
+      });
+
+      test('is null without data', () {
+        expect(
+          RpcError.fromResponse(code: 3, rpcMessage: 'x').revertData,
+          isNull,
+        );
+      });
+    });
+
+    test('details of a plain RpcError is the node message', () {
+      final error = RpcError.fromResponse(code: -32000, rpcMessage: 'boom');
+      expect(error.details, 'boom');
+    });
+
+    group('isExecutionReverted', () {
+      test('is true for code 3', () {
+        expect(
+          RpcError.fromResponse(code: 3, rpcMessage: 'x').isExecutionReverted,
+          isTrue,
+        );
+      });
+
+      test('is true for every -32603 (viem: code, plus any message)', () {
+        for (final message in [
+          'Execution Reverted: boom',
+          "Error: VM Exception while processing transaction: reverted with reason string 'x'",
+          'internal error',
+        ]) {
+          expect(
+            RpcError.fromResponse(
+              code: -32603,
+              rpcMessage: message,
+            ).isExecutionReverted,
+            isTrue,
+            reason: message,
+          );
+        }
+      });
+
+      test('is false for other codes, and for -32000 without data', () {
+        expect(
+          RpcError.fromResponse(
+            code: -32602,
+            rpcMessage: 'x',
+          ).isExecutionReverted,
+          isFalse,
+        );
+        expect(
+          RpcError.fromResponse(
+            code: -32000,
+            rpcMessage: 'execution reverted',
+          ).isExecutionReverted,
+          isFalse,
+          reason: 'no revert data',
+        );
+        expect(
+          RpcError.fromResponse(
+            code: -32000,
+            rpcMessage: 'execution reverted',
+            data: '',
+          ).isExecutionReverted,
+          isFalse,
+          reason: 'an empty string is falsy in viem',
+        );
+        expect(
+          RpcError.fromResponse(
+            code: -32000,
+            rpcMessage: 'out of gas',
+            data: '0x',
+          ).isExecutionReverted,
+          isFalse,
+          reason: 'only the exact message counts',
+        );
+      });
+
+      test('is true for -32000 "execution reverted" carrying data', () {
+        final error = RpcError.fromResponse(
+          code: -32000,
+          rpcMessage: 'execution reverted',
+          data: '0x',
+        );
+        expect(error.isExecutionReverted, isTrue);
+      });
+    });
+
     test('falls back to a plain RpcError for unrecognized codes', () {
       final error = RpcError.fromResponse(
         code: -32000,

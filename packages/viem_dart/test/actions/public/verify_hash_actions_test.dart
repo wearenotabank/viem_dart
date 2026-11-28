@@ -152,6 +152,25 @@ void main() {
         expect(request.params[1], 'latest');
       });
 
+      test(
+        'accept an address with a wrong checksum (viem: getAddress)',
+        () async {
+          answerWith((r) => _result(r, _magicWord));
+          // One letter's case flipped in a valid checksummed address.
+          const wrong = '0xDbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB';
+          expect(isAddress(wrong), isFalse);
+          expect(
+            await client.verifyHash(
+              address: wrong,
+              hash: _hash,
+              signature: '0x1234',
+            ),
+            isTrue,
+          );
+          expect(transport.requests, hasLength(1));
+        },
+      );
+
       test('send a block number, and a block tag', () async {
         answerWith((r) => _result(r, _magicWord));
 
@@ -200,16 +219,44 @@ void main() {
         }
       });
 
+      test(
+        'match the node message of a typed error, not its fixed text',
+        () async {
+          // `-32602` is a typed error whose short message never names a halt.
+          answerWith(
+            (r) => _error(r, -32602, 'VM execution error: out of gas'),
+          );
+          expect(await verify(), isFalse);
+        },
+      );
+
+      test('are false for a -32603 whatever its message, as viem', () async {
+        for (final message in ['internal error', 'out of gas']) {
+          answerWith((r) => _error(r, -32603, message));
+          expect(await verify(), isFalse, reason: message);
+        }
+      });
+
+      test('are false when a -32603 error says execution reverted', () async {
+        answerWith((r) => _error(r, -32603, 'execution reverted'));
+        expect(await verify(), isFalse);
+      });
+
       test('rethrow an error that is not a failed call', () async {
         for (final (code, message) in [
           (-32005, 'rate limit exceeded'),
           (-32601, 'the method eth_call does not exist'),
-          (-32603, 'internal error'),
         ]) {
           answerWith((r) => _error(r, code, message));
           await expectLater(
             verify(),
-            throwsA(isA<RpcError>().having((e) => e.code, 'code', code)),
+            throwsA(
+              isA<CallExecutionError>().having(
+                (e) => (e.walk((x) => x is RpcError)! as RpcError).code,
+                'the code of the RpcError cause',
+                code,
+              ),
+            ),
             reason: '$code $message',
           );
         }

@@ -54,5 +54,63 @@ void main() {
       final tx = Transaction.fromJson(json);
       expect(Transaction.fromJson(tx.toJson()), tx);
     });
+
+    test('reads the EIP-4844 fields', () {
+      final tx = Transaction.fromJson({
+        ...json,
+        'type': '0x3',
+        'maxFeePerBlobGas': '0x5',
+        'blobVersionedHashes': ['0x01aa', '0x01bb'],
+      });
+      expect(tx.maxFeePerBlobGas, BigInt.from(5));
+      expect(tx.blobVersionedHashes, ['0x01aa', '0x01bb']);
+      expect(Transaction.fromJson(tx.toJson()), tx);
+    });
+
+    test('reads the EIP-7702 authorizationList and yParity', () {
+      final tx = Transaction.fromJson({
+        ...json,
+        'type': '0x4',
+        'yParity': '0x1',
+        'authorizationList': [
+          {
+            'chainId': '0x1',
+            'address': '0x00000000000000000000000000000000000000cc',
+            'nonce': '0x7',
+            'yParity': '0x0',
+            'r': '0x11',
+            's': '0x22',
+          },
+        ],
+      });
+      expect(tx.yParity, 1);
+      final auth = tx.authorizationList!.single;
+      expect(auth.chainId, BigInt.one);
+      expect(auth.nonce, BigInt.from(7));
+      expect(auth.yParity, 0);
+      expect(auth.r, BigInt.from(0x11));
+      expect(auth.s, BigInt.from(0x22));
+      expect(Transaction.fromJson(tx.toJson()), tx);
+    });
+
+    test('derives yParity from v as viem does, none for legacy', () {
+      int? parity(String type, String v) =>
+          Transaction.fromJson({...json, 'type': type, 'v': v}).yParity;
+      expect(parity('0x2', '0x0'), 0);
+      expect(parity('0x2', '0x1'), 1);
+      expect(parity('0x1', '0x1b'), 0);
+      expect(parity('0x1', '0x1c'), 1);
+      expect(parity('0x2', '0x25'), 0); // 37, odd
+      expect(parity('0x2', '0x26'), 1); // 38, even
+      expect(parity('0x2', '0x5'), isNull);
+      expect(parity('0x0', '0x1b'), isNull);
+    });
+
+    test('without the optional fields they read as null', () {
+      final tx = Transaction.fromJson(json);
+      expect(tx.maxFeePerBlobGas, isNull);
+      expect(tx.blobVersionedHashes, isNull);
+      expect(tx.authorizationList, isNull);
+    });
   });
 }

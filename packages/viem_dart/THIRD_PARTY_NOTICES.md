@@ -10,7 +10,7 @@ pub.dev packages viem_dart depends on are bundled per release by
 
 | Material | Where | Origin | Licence |
 | --- | --- | --- | --- |
-| Chain definitions, and the API surface that follows viem | `packages/viem_dart/lib/src/chain/` and `lib/chains.dart` (see `lib/src/chain/ATTRIBUTION.md`) | [wevm/viem](https://github.com/wevm/viem) | MIT |
+| Chain definitions, and the API surface and behaviour that follow viem | `packages/viem_dart/lib/src/chain/` and `lib/chains.dart` (see `lib/src/chain/ATTRIBUTION.md`); `tool/chain_extras.dart`; the files of `packages/viem_dart/lib/src/` that follow viem's text or code: `errors/` (error messages follow viem's wording), `abi/` (including the two decode-log error messages in `errors/abi_error.dart`), `actions/public/gas_actions.dart` (the base-fee multiplier scaling follows `estimateFeesPerGas`), `actions/public/verify_hash_actions.dart` and `actions/public/contract_actions.dart`, `actions/assert_request.dart`, `utils/` | [wevm/viem](https://github.com/wevm/viem) | MIT |
 | Vendored ENS normalisation | `packages/viem_dart/lib/src/ens/vendor/ens_normalize/` (see its `ATTRIBUTION.md`) | pub.dev `ens_normalize` 1.0.4, [vaariance/ens-dart](https://github.com/vaariance/ens-dart) | BSD-3-Clause |
 | ENSIP-15 conformance suite | `packages/viem_dart/test/fixtures/ensip15/` (see its `ATTRIBUTION.md`) | [adraffy/ens-normalize.js](https://github.com/adraffy/ens-normalize.js) | MIT |
 

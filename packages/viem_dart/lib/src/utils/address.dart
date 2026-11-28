@@ -6,14 +6,22 @@ import 'hex.dart';
 
 final RegExp _addressPattern = RegExp(r'^0x[0-9a-fA-F]{40}$');
 
-/// Whether [value] has the shape of an Ethereum address (`0x` + 40 hex
-/// digits). Does not validate an EIP-55 checksum — use [isAddressEqual]
-/// (case-insensitive) or compare against [getAddress] to check that.
-bool isAddress(String value) => _addressPattern.hasMatch(value);
+/// Whether [value] is an Ethereum address: `0x` + 40 hex digits.
+///
+/// Like viem's `isAddress`, [strict] (the default) also checks the EIP-55
+/// checksum of any address that is not all lowercase (an all-lowercase
+/// address carries no checksum and passes). With `strict: false` only
+/// the shape is checked.
+bool isAddress(String value, {bool strict = true}) {
+  if (!_addressPattern.hasMatch(value)) return false;
+  if (!strict) return true;
+  if (value == value.toLowerCase()) return true;
+  return getAddress(value) == value;
+}
 
 /// Whether [a] and [b] refer to the same address, ignoring checksum casing.
 bool isAddressEqual(String a, String b) {
-  if (!isAddress(a) || !isAddress(b)) {
+  if (!isAddress(a, strict: false) || !isAddress(b, strict: false)) {
     throw FormatException('`$a` or `$b` is not a valid address.');
   }
   return a.toLowerCase() == b.toLowerCase();
@@ -23,7 +31,7 @@ bool isAddressEqual(String a, String b) {
 ///
 /// Throws if [address] isn't a validly shaped 20-byte hex address.
 String getAddress(String address) {
-  if (!isAddress(address)) {
+  if (!isAddress(address, strict: false)) {
     throw FormatException('`$address` is not a valid address.');
   }
   final lower = address.toLowerCase().substring(2);

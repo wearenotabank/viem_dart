@@ -40,3 +40,13 @@ Expression abiEventLiteral(AbiEvent event) =>
       ),
       'anonymous': literalBool(event.anonymous),
     });
+
+/// Embeds [error] as a `const AbiError(...)` [Expression] — see
+/// [abiParameterLiteral].
+Expression abiErrorLiteral(AbiError error) =>
+    refer('AbiError').constInstance([], {
+      'name': literalString(error.name),
+      'inputs': literalConstList(
+        error.inputs.map(abiParameterLiteral).toList(),
+      ),
+    });

@@ -97,6 +97,8 @@ jobs:
           dart compile wasm tool/web_compile_probe.dart -o /tmp/probe.wasm
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
+          # Floating stable: the example imports package:material_ui, so a
+          # newer stable no longer fails analyze on the deprecated import.
           channel: stable
       - name: flutter_example — analyze, test, build web (wasm)
         working-directory: examples/flutter_example
@@ -113,6 +115,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
+        with:
+          # Pinned: jaspr_builder needs analyzer ^12, which build_web_compilers
+          # versions that accept Dart 3.14 no longer allow.
+          sdk: 3.13.7
       - name: jaspr_example — analyze, compile JS + Wasm
         working-directory: examples/jaspr_example
         run: |

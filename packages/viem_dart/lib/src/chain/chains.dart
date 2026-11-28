@@ -51,6 +51,7 @@ final Chain abstract = Chain(
       blockCreated: 5288,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Abstract Testnet (chain id 11124).
@@ -77,6 +78,7 @@ final Chain abstractTestnet = Chain(
       blockCreated: 358349,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Acala (chain id 787).
@@ -287,6 +289,7 @@ final Chain ancient8 = Chain(
     name: 'Ancient8 explorer',
     url: 'https://scan.ancient8.gg',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Ancient8 Testnet (chain id 28122024).
@@ -303,6 +306,7 @@ final Chain ancient8Sepolia = Chain(
     name: 'Ancient8 Celestia Testnet explorer',
     url: 'https://scanv2-testnet.ancient8.gg',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Anvil (chain id 31337).
@@ -397,6 +401,7 @@ final Chain arbitrum = Chain(
       blockCreated: 7654707,
     ),
   },
+  blockTime: const Duration(milliseconds: 250),
 );
 
 /// Arbitrum Goerli (chain id 421613).
@@ -463,6 +468,7 @@ final Chain arbitrumSepolia = Chain(
       blockCreated: 81930,
     ),
   },
+  blockTime: const Duration(milliseconds: 250),
 );
 
 /// Arc (chain id 5042).
@@ -867,6 +873,7 @@ final Chain avalanche = Chain(
       blockCreated: 11907934,
     ),
   },
+  blockTime: const Duration(milliseconds: 1700),
 );
 
 /// Avalanche Fuji (chain id 43113).
@@ -975,6 +982,7 @@ final Chain base = Chain(
       blockCreated: 5022,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Base Goerli (chain id 84531).
@@ -997,6 +1005,7 @@ final Chain baseGoerli = Chain(
       blockCreated: 1376988,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Base Sepolia (chain id 84532).
@@ -1019,6 +1028,7 @@ final Chain baseSepolia = Chain(
       blockCreated: 1059647,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Basecamp Testnet (chain id 123420001114).
@@ -1057,6 +1067,7 @@ final Chain battlechain = Chain(
       blockCreated: 40,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// BattleChain Testnet (chain id 627).
@@ -1073,6 +1084,7 @@ final Chain battlechainTestnet = Chain(
     name: 'BattleChain Explorer',
     url: 'https://explorer.testnet.battlechain.com',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Beam (chain id 4337).
@@ -1179,6 +1191,7 @@ final Chain berachain = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Berachain Bepolia (chain id 80069).
@@ -1201,6 +1214,7 @@ final Chain berachainBepolia = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Berachain Artio (chain id 80085).
@@ -1475,6 +1489,7 @@ final Chain blast = Chain(
       blockCreated: 212929,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Blast Sepolia (chain id 168587773).
@@ -1519,6 +1534,7 @@ final Chain bob = Chain(
       blockCreated: 23131,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// BOB Sepolia (chain id 808813).
@@ -1541,6 +1557,7 @@ final Chain bobSepolia = Chain(
       blockCreated: 35677,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Boba Network (chain id 288).
@@ -1710,6 +1727,7 @@ final Chain bsc = Chain(
       blockCreated: 15921452,
     ),
   },
+  blockTime: const Duration(milliseconds: 750),
 );
 
 /// BNB Greenfield Chain (chain id 1017).
@@ -1900,6 +1918,7 @@ final Chain celo = Chain(
       blockCreated: 13112599,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Alfajores (chain id 44787).
@@ -1922,6 +1941,7 @@ final Chain celoAlfajores = Chain(
       blockCreated: 14569001,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Celo Sepolia Testnet (chain id 11142220).
@@ -1944,6 +1964,7 @@ final Chain celoSepolia = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Chang Chain Foundation Mainnet (chain id 5858).
@@ -2077,6 +2098,7 @@ final Chain codex = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Codex Testnet (chain id 812242).
@@ -2098,6 +2120,7 @@ final Chain codexTestnet = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Coinbit Mainnet (chain id 112).
@@ -2673,6 +2696,7 @@ final Chain dchain = Chain(
     name: 'Dchain Explorer',
     url: 'https://dchain-2716446429837000-1.sagaexplorer.io',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Dchain Testnet (chain id 2713017997578000).
@@ -2691,6 +2715,7 @@ final Chain dchainTestnet = Chain(
     name: 'Dchain Explorer',
     url: 'https://dchaintestnet-2713017997578000-1.testnet.sagaexplorer.io',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Defi Oracle Meta Mainnet (chain id 138).
@@ -3262,6 +3287,7 @@ final Chain elysiumTestnet = Chain(
     name: 'Elysium testnet explorer',
     url: 'https://elysium-explorer.vulcanforged.com',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Energy Mainnet (chain id 246).
@@ -3424,6 +3450,7 @@ final Chain etherlink = Chain(
       blockCreated: 33899,
     ),
   },
+  blockTime: const Duration(milliseconds: 4830),
 );
 
 /// Etherlink Shadownet Testnet (chain id 127823).
@@ -3818,6 +3845,7 @@ final Chain flowMainnet = Chain(
       blockCreated: 6205,
     ),
   },
+  blockTime: const Duration(milliseconds: 800),
 );
 
 /// Flow EVM Previewnet (chain id 646).
@@ -3862,6 +3890,7 @@ final Chain flowTestnet = Chain(
       blockCreated: 137518,
     ),
   },
+  blockTime: const Duration(milliseconds: 800),
 );
 
 /// Fluence (chain id 9999999).
@@ -4101,6 +4130,7 @@ final Chain fraxtal = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Fraxtal Testnet (chain id 2522).
@@ -4122,6 +4152,7 @@ final Chain fraxtalTestnet = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Funki (chain id 33979).
@@ -4138,6 +4169,7 @@ final Chain funkiMainnet = Chain(
     name: 'Funki Mainnet Explorer',
     url: 'https://funkiscan.io',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Funki Sepolia Sandbox (chain id 3397901).
@@ -4160,6 +4192,7 @@ final Chain funkiSepolia = Chain(
       blockCreated: 1620204,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Fuse (chain id 122).
@@ -4263,6 +4296,7 @@ final Chain garnet = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// GateChain Mainnet (chain id 86).
@@ -4361,6 +4395,7 @@ final Chain giwaSepolia = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Glide L1 Protocol XP (chain id 251).
@@ -4415,6 +4450,7 @@ final Chain gnosis = Chain(
       blockCreated: 21022491,
     ),
   },
+  blockTime: const Duration(milliseconds: 5000),
 );
 
 /// Gnosis Chiado (chain id 10200).
@@ -4437,6 +4473,7 @@ final Chain gnosisChiado = Chain(
       blockCreated: 4967313,
     ),
   },
+  blockTime: const Duration(milliseconds: 5000),
 );
 
 /// GoChain (chain id 60).
@@ -4926,6 +4963,7 @@ final Chain hemi = Chain(
     name: 'blockscout',
     url: 'https://explorer.hemi.xyz',
   ),
+  blockTime: const Duration(milliseconds: 12000),
 );
 
 /// Hemi Sepolia (chain id 743111).
@@ -5220,6 +5258,7 @@ final Chain hyperEvm = Chain(
       blockCreated: 13051,
     ),
   },
+  baseFeeMultiplier: 2,
 );
 
 /// Hyperliquid EVM Testnet (chain id 998).
@@ -5232,6 +5271,7 @@ final Chain hyperliquidEvmTestnet = Chain(
     decimals: 18,
   ),
   rpcUrls: const ['https://rpc.hyperliquid-testnet.xyz/evm'],
+  baseFeeMultiplier: 2,
 );
 
 /// iSunCoin Mainnet (chain id 8017).
@@ -5463,6 +5503,7 @@ final Chain ink = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Ink Sepolia (chain id 763373).
@@ -5485,6 +5526,7 @@ final Chain inkSepolia = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// IOTA EVM (chain id 8822).
@@ -6471,6 +6513,7 @@ final Chain linea = Chain(
       blockCreated: 42,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Linea Goerli Testnet (chain id 59140).
@@ -6566,6 +6609,7 @@ final Chain lisk = Chain(
       address: '0xA9d71E1dd7ca26F26e656E66d6AA81ed7f745bf0',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Lisk Sepolia (chain id 4202).
@@ -6587,6 +6631,7 @@ final Chain liskSepolia = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Load Alphanet (chain id 9496).
@@ -6834,6 +6879,7 @@ final Chain mainnet = Chain(
       blockCreated: 14353601,
     ),
   },
+  blockTime: const Duration(milliseconds: 12000),
 );
 
 /// Mandala TC9 (chain id 595).
@@ -7138,6 +7184,7 @@ final Chain megaeth = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// MegaETH Testnet (chain id 6343).
@@ -7160,6 +7207,7 @@ final Chain megaethTestnet = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Mekong Pectra Devnet (chain id 7078815900).
@@ -7324,6 +7372,7 @@ final Chain metalL2 = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Meter (chain id 82).
@@ -7609,6 +7658,7 @@ final Chain mode = Chain(
       blockCreated: 2465882,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Mode Testnet (chain id 919).
@@ -7631,6 +7681,7 @@ final Chain modeTestnet = Chain(
       blockCreated: 3019007,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Monad (chain id 143).
@@ -7653,6 +7704,7 @@ final Chain monad = Chain(
       blockCreated: 9248132,
     ),
   },
+  blockTime: const Duration(milliseconds: 300),
 );
 
 /// Monad Testnet (chain id 10143).
@@ -7675,6 +7727,7 @@ final Chain monadTestnet = Chain(
       blockCreated: 251449,
     ),
   },
+  blockTime: const Duration(milliseconds: 300),
 );
 
 /// Moonbase Alpha (chain id 1287).
@@ -8292,6 +8345,7 @@ final Chain optimism = Chain(
       blockCreated: 4286263,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Optimism Goerli (chain id 420).
@@ -8314,6 +8368,7 @@ final Chain optimismGoerli = Chain(
       blockCreated: 49461,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// OP Sepolia (chain id 11155420).
@@ -8336,6 +8391,7 @@ final Chain optimismSepolia = Chain(
       blockCreated: 1620204,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Optopia (chain id 62050).
@@ -8620,6 +8676,7 @@ final Chain plasma = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Plasma Devnet (chain id 9747).
@@ -8681,6 +8738,7 @@ final Chain playfiAlbireo = Chain(
       address: '0xF9cda624FBC7e059355ce98a31693d299FACd963',
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Plinga (chain id 242).
@@ -8857,6 +8915,7 @@ final Chain polygon = Chain(
       blockCreated: 25770160,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Polygon Amoy (chain id 80002).
@@ -9082,6 +9141,7 @@ final Chain pulsechain = Chain(
       blockCreated: 14353601,
     ),
   },
+  blockTime: const Duration(milliseconds: 10000),
 );
 
 /// PulseChain V4 (chain id 943).
@@ -9107,6 +9167,7 @@ final Chain pulsechainV4 = Chain(
       blockCreated: 14353601,
     ),
   },
+  blockTime: const Duration(milliseconds: 10000),
 );
 
 /// Pumpfi Testnet (chain id 490092).
@@ -9139,6 +9200,7 @@ final Chain pyrope = Chain(
     name: 'Blockscout',
     url: 'https://pyrope.blockscout.com',
   ),
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Q Mainnet (chain id 35441).
@@ -9377,6 +9439,7 @@ final Chain redstone = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// REI Mainnet (chain id 47805).
@@ -9488,6 +9551,7 @@ final Chain robinhood = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 100),
 );
 
 /// Robinhood Chain Testnet (chain id 46630).
@@ -9685,6 +9749,7 @@ final Chain rss3 = Chain(
       blockCreated: 14193,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// RSS3 VSL Sepolia Testnet (chain id 2331).
@@ -9707,6 +9772,7 @@ final Chain rss3Sepolia = Chain(
       blockCreated: 55697,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Saakuru Mainnet (chain id 7225878).
@@ -9881,6 +9947,7 @@ final Chain scroll = Chain(
       blockCreated: 14,
     ),
   },
+  blockTime: const Duration(milliseconds: 3000),
 );
 
 /// Scroll Sepolia (chain id 534351).
@@ -9984,6 +10051,7 @@ final Chain sentrix = Chain(
       blockCreated: 717078,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Sentrix Testnet (chain id 7120).
@@ -10006,6 +10074,7 @@ final Chain sentrixTestnet = Chain(
       blockCreated: 723191,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Sepolia (chain id 11155111).
@@ -10054,6 +10123,7 @@ final Chain shape = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Shape Sepolia Testnet (chain id 11011).
@@ -10076,6 +10146,7 @@ final Chain shapeSepolia = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Shardeum (chain id 8118).
@@ -10634,6 +10705,7 @@ final Chain snax = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// SnaxChain Testnet (chain id 13001).
@@ -10655,6 +10727,7 @@ final Chain snaxTestnet = Chain(
       address: '0xca11bde05977b3631167028862be2a173976ca11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Somnia (chain id 5031).
@@ -10677,6 +10750,7 @@ final Chain somnia = Chain(
       blockCreated: 38516341,
     ),
   },
+  blockTime: const Duration(milliseconds: 100),
 );
 
 /// Somnia Testnet (chain id 50312).
@@ -10699,6 +10773,7 @@ final Chain somniaTestnet = Chain(
       blockCreated: 71314235,
     ),
   },
+  blockTime: const Duration(milliseconds: 100),
 );
 
 /// Soneium Mainnet (chain id 1868).
@@ -10721,6 +10796,7 @@ final Chain soneium = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Soneium Minato Testnet (chain id 1946).
@@ -10743,6 +10819,7 @@ final Chain soneiumMinato = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Songbird Canary-Network (chain id 19).
@@ -10803,6 +10880,7 @@ final Chain sonic = Chain(
       blockCreated: 60,
     ),
   },
+  blockTime: const Duration(milliseconds: 630),
 );
 
 /// Sonic Blaze Testnet (chain id 57054).
@@ -10863,6 +10941,7 @@ final Chain sophon = Chain(
       blockCreated: 116,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Sophon Testnet (chain id 531050104).
@@ -10885,6 +10964,7 @@ final Chain sophonTestnet = Chain(
       blockCreated: 15642,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Sova (chain id 100021).
@@ -10958,6 +11038,7 @@ final Chain stable = Chain(
       blockCreated: 2423647,
     ),
   },
+  blockTime: const Duration(milliseconds: 700),
 );
 
 /// Stable Testnet (chain id 2201).
@@ -10980,6 +11061,7 @@ final Chain stableTestnet = Chain(
       blockCreated: 22364430,
     ),
   },
+  blockTime: const Duration(milliseconds: 700),
 );
 
 /// Status Network Sepolia (chain id 1660990954).
@@ -11189,6 +11271,7 @@ final Chain superseed = Chain(
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Superseed Sepolia (chain id 53302).
@@ -11210,6 +11293,7 @@ final Chain superseedSepolia = Chain(
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Surge Testnet (chain id 763375).
@@ -11296,6 +11380,7 @@ final Chain swellchain = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Swellchain Testnet (chain id 1924).
@@ -11318,6 +11403,7 @@ final Chain swellchainTestnet = Chain(
       blockCreated: 1,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// SwissDLT Mainnet (chain id 94).
@@ -11656,6 +11742,7 @@ final Chain tempo = Chain(
     name: 'Tempo Explorer',
     url: 'https://explore.tempo.xyz',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Tempo Devnet (chain id 31318).
@@ -11668,6 +11755,7 @@ final Chain tempoDevnet = Chain(
     name: 'Tempo Explorer',
     url: 'https://explore.devnet.tempo.xyz',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Tempo (chain id 1337).
@@ -11676,6 +11764,7 @@ final Chain tempoLocalnet = Chain(
   name: 'Tempo',
   nativeCurrency: const NativeCurrency(name: 'USD', symbol: 'USD', decimals: 6),
   rpcUrls: const ['http://localhost:8545'],
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Tempo Testnet (Moderato) (chain id 42431).
@@ -11688,6 +11777,7 @@ final Chain tempoModerato = Chain(
     name: 'Tempo Explorer',
     url: 'https://explore.testnet.tempo.xyz',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Tenet (chain id 1559).
@@ -11878,6 +11968,7 @@ final Chain treasure = Chain(
       blockCreated: 101,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Treasure Topaz Testnet (chain id 978658).
@@ -11900,6 +11991,7 @@ final Chain treasureTopaz = Chain(
       blockCreated: 108112,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Tron (chain id 728126428).
@@ -11916,6 +12008,7 @@ final Chain tron = Chain(
     name: 'Tronscan',
     url: 'https://tronscan.org',
   ),
+  blockTime: const Duration(milliseconds: 3000),
 );
 
 /// Tron Nile (chain id 3448148188).
@@ -12050,6 +12143,7 @@ final Chain unichain = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Unichain Sepolia (chain id 1301).
@@ -12072,6 +12166,7 @@ final Chain unichainSepolia = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Unique Mainnet (chain id 8880).
@@ -12212,6 +12307,7 @@ final Chain vana = Chain(
       blockCreated: 716763,
     ),
   },
+  blockTime: const Duration(milliseconds: 6000),
 );
 
 /// Vana Moksha Testnet (chain id 14800).
@@ -12234,6 +12330,7 @@ final Chain vanaMoksha = Chain(
       blockCreated: 732283,
     ),
   },
+  blockTime: const Duration(milliseconds: 6000),
 );
 
 /// Vanar Mainnet (chain id 2040).
@@ -12491,6 +12588,7 @@ final Chain whitechain = Chain(
       blockCreated: 25212237,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Whitechain Sepolia (chain id 1874).
@@ -12512,6 +12610,7 @@ final Chain whitechainSepolia = Chain(
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// Whitechain Testnet (chain id 2625).
@@ -12582,6 +12681,7 @@ final Chain worldchain = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// World Chain Sepolia (chain id 4801).
@@ -12604,6 +12704,7 @@ final Chain worldchainSepolia = Chain(
       blockCreated: 0,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// X Layer Mainnet (chain id 196).
@@ -12626,6 +12727,7 @@ final Chain xLayer = Chain(
       blockCreated: 47416,
     ),
   },
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// X1 Testnet (chain id 1952).
@@ -13173,6 +13275,7 @@ final Chain zircuit = Chain(
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Zircuit Garfield Testnet (chain id 48898).
@@ -13194,6 +13297,7 @@ final Chain zircuitGarfieldTestnet = Chain(
       address: '0xcA11bde05977b3631167028862bE2a173976CA11',
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// ZKFair Mainnet (chain id 42766).
@@ -13322,6 +13426,7 @@ final Chain zksync = Chain(
       blockCreated: 3908235,
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// ZKsync InMemory Node (chain id 260).
@@ -13334,6 +13439,7 @@ final Chain zksyncInMemoryNode = Chain(
     decimals: 18,
   ),
   rpcUrls: const ['http://localhost:8011'],
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// ZKsync CLI Local Custom Hyperchain (chain id 272).
@@ -13350,6 +13456,7 @@ final Chain zksyncLocalCustomHyperchain = Chain(
     name: 'ZKsync explorer',
     url: 'http://localhost:15005/',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// ZKsync CLI Local Hyperchain (chain id 270).
@@ -13366,6 +13473,7 @@ final Chain zksyncLocalHyperchain = Chain(
     name: 'ZKsync explorer',
     url: 'http://localhost:15005/',
   ),
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// ZKsync CLI Local Hyperchain L1 (chain id 9).
@@ -13394,6 +13502,7 @@ final Chain zksyncLocalNode = Chain(
     decimals: 18,
   ),
   rpcUrls: const ['http://localhost:3050'],
+  blockTime: const Duration(milliseconds: 1000),
 );
 
 /// ZKsync Sepolia Testnet (chain id 300).
@@ -13419,6 +13528,7 @@ final Chain zksyncSepoliaTestnet = Chain(
       address: '0xF9cda624FBC7e059355ce98a31693d299FACd963',
     ),
   },
+  blockTime: const Duration(milliseconds: 200),
 );
 
 /// Zora (chain id 7777777).
@@ -13441,6 +13551,7 @@ final Chain zora = Chain(
       blockCreated: 5882,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Zora Sepolia (chain id 999999999).
@@ -13463,6 +13574,7 @@ final Chain zoraSepolia = Chain(
       blockCreated: 83160,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );
 
 /// Zora Goerli Testnet (chain id 999).
@@ -13485,4 +13597,5 @@ final Chain zoraTestnet = Chain(
       blockCreated: 189123,
     ),
   },
+  blockTime: const Duration(milliseconds: 2000),
 );

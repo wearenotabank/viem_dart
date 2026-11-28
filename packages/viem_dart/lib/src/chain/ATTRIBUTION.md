@@ -26,6 +26,15 @@ following fields were mechanically extracted:
   list)
 - `blockExplorers.default` -> `Chain.blockExplorer` (only `name` and `url`;
   `apiUrl` and any non-`default` explorers were ignored)
+- `blockTime` (milliseconds) -> `Chain.blockTime` (a `Duration`), and a
+  numeric `fees.baseFeeMultiplier` -> `Chain.baseFeeMultiplier`: the only two
+  values the package uses (the client's default `cacheTime`, and
+  `estimateFeesPerGas`). They are filled by `tool/chain_extras.dart`, which
+  reads a viem checkout and sets them for exactly the chains whose definition
+  declares one, itself or through a shared `...chainConfig` spread (OP Stack,
+  zkSync, Celo, Tempo): 111 block times and 2 multipliers in `chains.dart`;
+  eleven more viem chains with a block time are not in `chains.dart` yet. The
+  result depends only on the viem sources.
 - `contracts` entries matching the simple `{ address: '0x...', blockCreated:
   N }` shape (or the `blockDeployed` alt key) -> `Chain.contracts`, keyed by
   their original name (e.g. `multicall3`, `ensUniversalResolver`,
@@ -35,8 +44,10 @@ following fields were mechanically extracted:
 
 This package's `Chain`/`NativeCurrency`/`BlockExplorer`/`ChainContract`
 models don't have fields for viem's richer per-chain data, so the following
-were dropped entirely during extraction: `blockTime`, `testnet`,
-`formatters`, `serializers`, `fees`, `sourceId`, `custom`.
+were dropped during extraction: `testnet`, `formatters`, `serializers`,
+`sourceId`, `custom`, and every `fees` entry other than a numeric
+`baseFeeMultiplier` (fee hooks such as `estimateFeesPerGas` functions are
+code, not data).
 
 Additionally, some `contracts` entries in viem's source don't fit the simple
 `{ address, blockCreated }` shape — most commonly OP Stack chains'
@@ -61,3 +72,6 @@ To refresh this file against a newer viem release, re-fetch
 `src/chains/definitions/*.ts` (and `src/chains/definitions/skale/*.ts`) from
 `https://raw.githubusercontent.com/wevm/viem/main/src/chains/definitions/`,
 re-run the same field extraction described above, and re-run `dart format`.
+`blockTime` and `baseFeeMultiplier` can be refreshed on their own against a
+viem checkout: `dart tool/chain_extras.dart <viem checkout>`, then
+`dart format` on `chains.dart`.

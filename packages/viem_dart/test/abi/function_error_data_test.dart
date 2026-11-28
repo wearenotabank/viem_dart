@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:test/test.dart';
 import 'package:viem_dart/abi.dart';
 import 'package:viem_dart/utils.dart';
 
 void main() {
+  decodeFunctionDataTests();
   final transfer =
       AbiItem.fromJson({
             'type': 'function',
@@ -131,6 +134,102 @@ void main() {
       expect(
         () => decodeErrorResult(insufficientBalance, wrongData),
         throwsFormatException,
+      );
+    });
+  });
+}
+
+void decodeFunctionDataTests() {
+  final transfer =
+      parseAbiItem('function transfer(address to, uint256 amount)')
+          as AbiFunction;
+  final ping = parseAbiItem('function ping()') as AbiFunction;
+  const to = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed';
+
+  group('decodeFunctionData (viem parity)', () {
+    test(
+      'round-trips encodeFunctionData and finds the function by selector',
+      () {
+        final data = encodeFunctionData(transfer, [to, BigInt.from(7)]);
+        final decoded = decodeFunctionData([ping, transfer], data);
+        expect(decoded.functionName, 'transfer');
+        expect(decoded.args, [to, BigInt.from(7)]);
+      },
+    );
+
+    test('args is null for a function without inputs', () {
+      final decoded = decodeFunctionData([
+        transfer,
+        ping,
+      ], encodeFunctionData(ping));
+      expect(decoded.functionName, 'ping');
+      expect(decoded.args, isNull);
+    });
+
+    test(
+      'throws AbiFunctionSignatureNotFoundError for an unknown selector',
+      () {
+        final data = encodeFunctionData(ping);
+        expect(
+          () => decodeFunctionData([transfer], data),
+          throwsA(
+            isA<AbiFunctionSignatureNotFoundError>().having(
+              (e) => e.signature,
+              'signature',
+              bytesToHex(data),
+            ),
+          ),
+        );
+      },
+    );
+
+    test('calldata shorter than a selector matches nothing', () {
+      expect(
+        () => decodeFunctionData([transfer], Uint8List.fromList([1, 2])),
+        throwsA(isA<AbiFunctionSignatureNotFoundError>()),
+      );
+    });
+
+    test('truncated calldata throws typed errors, not a RangeError', () {
+      final selector = encodeFunctionData(transfer, [
+        to,
+        BigInt.one,
+      ]).sublist(0, 4);
+      final full = encodeFunctionData(transfer, [to, BigInt.one]);
+      expect(
+        () => decodeFunctionData([transfer], selector),
+        throwsA(isA<AbiDecodingZeroDataError>()),
+      );
+      for (final extra in [16, 32, 63]) {
+        expect(
+          () => decodeFunctionData([transfer], full.sublist(0, 4 + extra)),
+          throwsA(
+            anyOf(
+              isA<AbiDecodingDataSizeTooSmallError>(),
+              isA<AbiDecodingZeroDataError>(),
+              isA<PositionOutOfBoundsError>(),
+            ),
+          ),
+          reason: '$extra bytes after the selector',
+        );
+      }
+      expect(
+        () => decodeFunctionData([transfer], full.sublist(0, 4 + 16)),
+        throwsA(
+          isA<AbiDecodingDataSizeTooSmallError>().having(
+            (e) => e.size,
+            'size',
+            16,
+          ),
+        ),
+      );
+    });
+
+    test('ignores non-function items', () {
+      final event = parseAbiItem('event Ping()');
+      expect(
+        () => decodeFunctionData([event], encodeFunctionData(ping)),
+        throwsA(isA<AbiFunctionSignatureNotFoundError>()),
       );
     });
   });

@@ -31,7 +31,7 @@ void main() {
 
       test('getBlockNumber returns a non-negative block number', () async {
         expect(
-          await client.getBlockNumber(),
+          await client.getBlockNumber(cacheTime: Duration.zero),
           greaterThanOrEqualTo(BigInt.zero),
         );
       });
@@ -61,7 +61,7 @@ void main() {
 
           final results = await Future.wait([
             batchingClient.getChainId(),
-            batchingClient.getBlockNumber(),
+            batchingClient.getBlockNumber(cacheTime: Duration.zero),
             batchingClient.getBalance(harness.accounts[0].address),
           ]);
 
@@ -131,9 +131,9 @@ void main() {
       });
 
       test('mine advances the block number by the requested count', () async {
-        final before = await client.getBlockNumber();
+        final before = await client.getBlockNumber(cacheTime: Duration.zero);
         await client.mine(blocks: 3);
-        final after = await client.getBlockNumber();
+        final after = await client.getBlockNumber(cacheTime: Duration.zero);
         expect(after - before, BigInt.from(3));
       });
 

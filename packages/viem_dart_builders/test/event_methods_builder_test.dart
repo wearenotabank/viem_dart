@@ -106,6 +106,60 @@ void main() {
     expect(source, contains("value: m['value'] as BigInt,"));
   });
 
+  test('getEvents takes strict, default false, and passes it on', () {
+    final source = _emit(
+      buildGetEventsMethod('TransferEvent', _erc20Transfer(), TypeMapper()),
+    );
+    expect(source, contains('bool strict = false,'));
+    expect(source, contains('strict: strict'));
+  });
+
+  test('getEvents emits a completeness check for every argument', () {
+    final source = _emit(
+      buildGetEventsMethod('TransferEvent', _erc20Transfer(), TypeMapper()),
+    );
+    expect(source, contains("m.containsKey('from')"));
+    expect(source, contains("m.containsKey('to')"));
+    expect(source, contains("m.containsKey('value')"));
+  });
+
+  test('watchEvent emits strict and the completeness check', () {
+    final source = _emit(
+      buildWatchEventMethod('TransferEvent', _erc20Transfer(), TypeMapper()),
+    );
+    expect(source, contains('bool strict = false,'));
+    expect(source, contains('strict: strict'));
+    expect(source, contains("m.containsKey('value')"));
+    expect(source, contains('.where('));
+    expect(source, isNot(contains('async*')));
+  });
+
+  test('an indexed bytes parameter is checked by type, not by key', () {
+    final event = AbiEvent(
+      name: 'Note',
+      inputs: [_p('tag', 'bytes', indexed: true), _p('n', 'uint256')],
+    );
+    final get = _emit(buildGetEventsMethod('NoteEvent', event, TypeMapper()));
+    final watch = _emit(
+      buildWatchEventMethod('NoteEvent', event, TypeMapper()),
+    );
+    for (final source in [get, watch]) {
+      expect(source, contains("m['tag'] is String"));
+      expect(source, isNot(contains("m.containsKey('tag')")));
+      expect(source, contains("m.containsKey('n')"));
+    }
+  });
+
+  test('an event without arguments adds no completeness check', () {
+    const event = AbiEvent(name: 'Ping', inputs: []);
+    final get = _emit(buildGetEventsMethod('PingEvent', event, TypeMapper()));
+    final watch = _emit(
+      buildWatchEventMethod('PingEvent', event, TypeMapper()),
+    );
+    expect(get, isNot(contains('containsKey')));
+    expect(watch, isNot(contains('containsKey')));
+  });
+
   test('watchEvent streams new logs decoded into the typed class', () {
     final method = buildWatchEventMethod(
       'TransferEvent',
@@ -119,9 +173,14 @@ void main() {
       source,
       contains('Duration pollingInterval = const Duration(seconds: 4),'),
     );
-    expect(source, contains('client.watchContractEvent('));
-    expect(source, contains('await for (final m in'));
-    expect(source, contains('yield TransferEvent('));
+    expect(source, contains('.watchContractEvent('));
+    // The mapped stream is returned itself, so a cancel reaches the polling
+    // loop at once; an `async*` body would wait for the next event.
+    expect(source, contains('return client'));
+    expect(source, isNot(contains('async*')));
+    expect(source, isNot(contains('await for')));
+    expect(source, contains('.map('));
+    expect(source, contains('TransferEvent('));
   });
 
   test('only indexed params become filter parameters', () {

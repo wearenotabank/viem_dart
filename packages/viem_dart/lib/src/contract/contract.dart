@@ -38,7 +38,8 @@ class Contract {
   final PublicClient client;
 
   /// Calls the read-only (or any) function named [functionName] with
-  /// [args] — see [ContractActions.readContract].
+  /// [args] — see [ContractActions.readContract]. A revert is decoded against
+  /// the `error` items of [abi].
   Future<Object?> read(
     String functionName, [
     List<Object?> args = const [],
@@ -50,6 +51,7 @@ class Contract {
     args: args,
     blockNumber: blockNumber,
     blockTag: blockTag,
+    errors: abi.whereType<AbiError>().toList(),
   );
 
   /// Simulates calling the function named [functionName] with [args] —
@@ -69,6 +71,7 @@ class Contract {
     value: value,
     blockNumber: blockNumber,
     blockTag: blockTag,
+    errors: abi.whereType<AbiError>().toList(),
   );
 
   /// Fetches past logs for the event named [eventName] — see
@@ -80,6 +83,7 @@ class Contract {
     String fromBlockTag = 'earliest',
     BigInt? toBlockNumber,
     String toBlockTag = 'latest',
+    bool strict = false,
   }) => client.getContractEvents(
     address: address,
     event: _event(eventName),
@@ -88,6 +92,7 @@ class Contract {
     fromBlockTag: fromBlockTag,
     toBlockNumber: toBlockNumber,
     toBlockTag: toBlockTag,
+    strict: strict,
   );
 
   /// Watches for new occurrences of the event named [eventName] — see
@@ -96,11 +101,13 @@ class Contract {
     String eventName, {
     Map<String, Object?> args = const {},
     Duration pollingInterval = const Duration(seconds: 4),
+    bool strict = false,
   }) => client.watchContractEvent(
     address: address,
     event: _event(eventName),
     args: args,
     pollingInterval: pollingInterval,
+    strict: strict,
   );
 
   AbiFunction _function(String name, int argCount) {
@@ -144,7 +151,8 @@ class WalletContract extends Contract {
 
   /// Calls the state-changing function named [functionName] with [args],
   /// signing and submitting the transaction — see
-  /// [ContractWalletActions.writeContract].
+  /// [ContractWalletActions.writeContract]. A revert is decoded against the
+  /// `error` items of [abi].
   Future<String> write(
     String functionName, [
     List<Object?> args = const [],
@@ -158,6 +166,7 @@ class WalletContract extends Contract {
     address: address,
     abi: _function(functionName, args.length),
     args: args,
+    errors: abi.whereType<AbiError>().toList(),
     from: from,
     value: value,
     gas: gas,

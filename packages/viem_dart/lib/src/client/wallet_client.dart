@@ -12,7 +12,12 @@ import 'client.dart';
 class WalletClient extends PublicClient {
   /// Creates a [WalletClient] over [transport], with an optional [chain]
   /// and the required signing [account].
-  WalletClient({required super.transport, super.chain, required this.account});
+  WalletClient({
+    required super.transport,
+    super.chain,
+    super.cacheTime,
+    required this.account,
+  });
 
   final LocalAccount account;
 }
@@ -22,5 +27,11 @@ class WalletClient extends PublicClient {
 WalletClient createWalletClient({
   required Transport transport,
   Chain? chain,
+  Duration? cacheTime,
   required LocalAccount account,
-}) => WalletClient(transport: transport, chain: chain, account: account);
+}) => WalletClient(
+  transport: transport,
+  chain: chain,
+  cacheTime: cacheTime,
+  account: account,
+);

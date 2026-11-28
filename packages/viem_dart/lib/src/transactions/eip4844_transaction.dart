@@ -7,7 +7,9 @@ import '../crypto/rlp_item.dart';
 import '../crypto/secp256k1.dart' as secp256k1;
 import '../utils/hex.dart';
 import 'access_list_rlp.dart';
+import 'assert_transaction.dart';
 import 'transaction_envelope.dart';
+import 'transaction_to.dart';
 
 /// The EIP-2718 transaction-type byte identifying an EIP-4844 (blob)
 /// transaction on the wire.
@@ -24,14 +26,19 @@ const int eip4844TransactionType = 0x03;
 /// commitments/proofs. Those form a separate "network wrapper" used only
 /// for `eth_sendRawTransaction`-style mempool gossip, which viem_dart
 /// does not yet produce.
+///
+/// Runs viem's `assertTransactionEip4844` first, as viem's serialiser does
+/// (see [assertTransactionEip4844]); a rejected transaction throws and nothing is
+/// encoded. That covers [hashEip4844Transaction] and [signEip4844Transaction].
 Uint8List serializeEip4844Transaction(Eip4844Transaction tx) {
+  assertTransactionEip4844(tx);
   final fields = <RlpItem>[
     RlpItem.bytes(rlpBytesFromBigInt(tx.chainId)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.nonce)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.maxPriorityFeePerGas)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.maxFeePerGas)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.gasLimit)),
-    RlpItem.bytes(hexToBytes(tx.to)),
+    RlpItem.bytes(transactionToBytes(tx.to)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.value)),
     RlpItem.bytes(tx.data),
     encodeAccessListRlp(tx.accessList),

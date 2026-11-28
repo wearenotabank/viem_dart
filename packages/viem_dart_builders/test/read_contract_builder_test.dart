@@ -100,6 +100,27 @@ void main() {
     expect(source, contains('return raw as BigInt;'));
   });
 
+  test('passes the ABI errors to readContract, and none when it has none', () {
+    final fn = _fn('balanceOf', [_p('owner', 'address')], [_p('', 'uint256')]);
+    const error = AbiError(
+      name: 'Insufficient',
+      inputs: [AbiParameter(name: 'needed', type: 'uint256')],
+    );
+
+    final withErrors = _emit(
+      buildReadMethod(fn, 'balanceOf', TypeMapper(), errors: const [error]),
+    );
+    final without = _emit(buildReadMethod(fn, 'balanceOf', TypeMapper()));
+
+    expect(withErrors, contains('errors: const ['));
+    expect(withErrors, contains("name: 'Insufficient'"));
+    expect(
+      withErrors,
+      contains("AbiParameter(name: 'needed', type: 'uint256')"),
+    );
+    expect(without, isNot(contains('errors:')));
+  });
+
   test('a zero-output function returns Future<void>', () {
     final method = buildReadMethod(_fn('pause', [], []), 'pause', TypeMapper());
     final source = _emit(method);

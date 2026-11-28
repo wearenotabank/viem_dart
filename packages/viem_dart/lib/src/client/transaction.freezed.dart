@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Transaction {
 
- String get hash;@HexIntConverter() int get nonce; String? get blockHash;@HexBigIntNConverter() BigInt? get blockNumber;@HexIntNConverter() int? get transactionIndex; String get from; String? get to;@HexBigIntConverter() BigInt get value;@HexBigIntConverter() BigInt get gas;@HexBigIntNConverter() BigInt? get gasPrice;@HexBigIntNConverter() BigInt? get maxFeePerGas;@HexBigIntNConverter() BigInt? get maxPriorityFeePerGas; String get input;@HexIntNConverter() int? get type;@HexBigIntNConverter() BigInt? get chainId; String? get v; String? get r; String? get s; List<Object?>? get accessList;
+ String get hash;@HexIntConverter() int get nonce; String? get blockHash;@HexBigIntNConverter() BigInt? get blockNumber;@HexIntNConverter() int? get transactionIndex; String get from; String? get to;@HexBigIntConverter() BigInt get value;@HexBigIntConverter() BigInt get gas;@HexBigIntNConverter() BigInt? get gasPrice;@HexBigIntNConverter() BigInt? get maxFeePerGas;@HexBigIntNConverter() BigInt? get maxPriorityFeePerGas; String get input;@HexIntNConverter() int? get type;@HexBigIntNConverter() BigInt? get chainId; String? get v; String? get r; String? get s; List<Object?>? get accessList;@HexBigIntNConverter() BigInt? get maxFeePerBlobGas; List<String>? get blobVersionedHashes;@_AuthorizationListConverter() List<Authorization>? get authorizationList;/// The signature parity. As in viem, derived from [v] when the node sent
+/// no `yParity`, and `null` for a legacy transaction.
+@JsonKey(readValue: _readYParity)@HexIntNConverter() int? get yParity;
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +31,16 @@ $TransactionCopyWith<Transaction> get copyWith => _$TransactionCopyWithImpl<Tran
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.blockHash, blockHash) || other.blockHash == blockHash)&&(identical(other.blockNumber, blockNumber) || other.blockNumber == blockNumber)&&(identical(other.transactionIndex, transactionIndex) || other.transactionIndex == transactionIndex)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.value, value) || other.value == value)&&(identical(other.gas, gas) || other.gas == gas)&&(identical(other.gasPrice, gasPrice) || other.gasPrice == gasPrice)&&(identical(other.maxFeePerGas, maxFeePerGas) || other.maxFeePerGas == maxFeePerGas)&&(identical(other.maxPriorityFeePerGas, maxPriorityFeePerGas) || other.maxPriorityFeePerGas == maxPriorityFeePerGas)&&(identical(other.input, input) || other.input == input)&&(identical(other.type, type) || other.type == type)&&(identical(other.chainId, chainId) || other.chainId == chainId)&&(identical(other.v, v) || other.v == v)&&(identical(other.r, r) || other.r == r)&&(identical(other.s, s) || other.s == s)&&const DeepCollectionEquality().equals(other.accessList, accessList));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.blockHash, blockHash) || other.blockHash == blockHash)&&(identical(other.blockNumber, blockNumber) || other.blockNumber == blockNumber)&&(identical(other.transactionIndex, transactionIndex) || other.transactionIndex == transactionIndex)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.value, value) || other.value == value)&&(identical(other.gas, gas) || other.gas == gas)&&(identical(other.gasPrice, gasPrice) || other.gasPrice == gasPrice)&&(identical(other.maxFeePerGas, maxFeePerGas) || other.maxFeePerGas == maxFeePerGas)&&(identical(other.maxPriorityFeePerGas, maxPriorityFeePerGas) || other.maxPriorityFeePerGas == maxPriorityFeePerGas)&&(identical(other.input, input) || other.input == input)&&(identical(other.type, type) || other.type == type)&&(identical(other.chainId, chainId) || other.chainId == chainId)&&(identical(other.v, v) || other.v == v)&&(identical(other.r, r) || other.r == r)&&(identical(other.s, s) || other.s == s)&&const DeepCollectionEquality().equals(other.accessList, accessList)&&(identical(other.maxFeePerBlobGas, maxFeePerBlobGas) || other.maxFeePerBlobGas == maxFeePerBlobGas)&&const DeepCollectionEquality().equals(other.blobVersionedHashes, blobVersionedHashes)&&const DeepCollectionEquality().equals(other.authorizationList, authorizationList)&&(identical(other.yParity, yParity) || other.yParity == yParity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,hash,nonce,blockHash,blockNumber,transactionIndex,from,to,value,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,input,type,chainId,v,r,s,const DeepCollectionEquality().hash(accessList)]);
+int get hashCode => Object.hashAll([runtimeType,hash,nonce,blockHash,blockNumber,transactionIndex,from,to,value,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,input,type,chainId,v,r,s,const DeepCollectionEquality().hash(accessList),maxFeePerBlobGas,const DeepCollectionEquality().hash(blobVersionedHashes),const DeepCollectionEquality().hash(authorizationList),yParity]);
 
 @override
 String toString() {
-  return 'Transaction(hash: $hash, nonce: $nonce, blockHash: $blockHash, blockNumber: $blockNumber, transactionIndex: $transactionIndex, from: $from, to: $to, value: $value, gas: $gas, gasPrice: $gasPrice, maxFeePerGas: $maxFeePerGas, maxPriorityFeePerGas: $maxPriorityFeePerGas, input: $input, type: $type, chainId: $chainId, v: $v, r: $r, s: $s, accessList: $accessList)';
+  return 'Transaction(hash: $hash, nonce: $nonce, blockHash: $blockHash, blockNumber: $blockNumber, transactionIndex: $transactionIndex, from: $from, to: $to, value: $value, gas: $gas, gasPrice: $gasPrice, maxFeePerGas: $maxFeePerGas, maxPriorityFeePerGas: $maxPriorityFeePerGas, input: $input, type: $type, chainId: $chainId, v: $v, r: $r, s: $s, accessList: $accessList, maxFeePerBlobGas: $maxFeePerBlobGas, blobVersionedHashes: $blobVersionedHashes, authorizationList: $authorizationList, yParity: $yParity)';
 }
 
 
@@ -49,7 +51,7 @@ abstract mixin class $TransactionCopyWith<$Res>  {
   factory $TransactionCopyWith(Transaction value, $Res Function(Transaction) _then) = _$TransactionCopyWithImpl;
 @useResult
 $Res call({
- String hash,@HexIntConverter() int nonce, String? blockHash,@HexBigIntNConverter() BigInt? blockNumber,@HexIntNConverter() int? transactionIndex, String from, String? to,@HexBigIntConverter() BigInt value,@HexBigIntConverter() BigInt gas,@HexBigIntNConverter() BigInt? gasPrice,@HexBigIntNConverter() BigInt? maxFeePerGas,@HexBigIntNConverter() BigInt? maxPriorityFeePerGas, String input,@HexIntNConverter() int? type,@HexBigIntNConverter() BigInt? chainId, String? v, String? r, String? s, List<Object?>? accessList
+ String hash,@HexIntConverter() int nonce, String? blockHash,@HexBigIntNConverter() BigInt? blockNumber,@HexIntNConverter() int? transactionIndex, String from, String? to,@HexBigIntConverter() BigInt value,@HexBigIntConverter() BigInt gas,@HexBigIntNConverter() BigInt? gasPrice,@HexBigIntNConverter() BigInt? maxFeePerGas,@HexBigIntNConverter() BigInt? maxPriorityFeePerGas, String input,@HexIntNConverter() int? type,@HexBigIntNConverter() BigInt? chainId, String? v, String? r, String? s, List<Object?>? accessList,@HexBigIntNConverter() BigInt? maxFeePerBlobGas, List<String>? blobVersionedHashes,@_AuthorizationListConverter() List<Authorization>? authorizationList,@JsonKey(readValue: _readYParity)@HexIntNConverter() int? yParity
 });
 
 
@@ -66,7 +68,7 @@ class _$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? hash = null,Object? nonce = null,Object? blockHash = freezed,Object? blockNumber = freezed,Object? transactionIndex = freezed,Object? from = null,Object? to = freezed,Object? value = null,Object? gas = null,Object? gasPrice = freezed,Object? maxFeePerGas = freezed,Object? maxPriorityFeePerGas = freezed,Object? input = null,Object? type = freezed,Object? chainId = freezed,Object? v = freezed,Object? r = freezed,Object? s = freezed,Object? accessList = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? hash = null,Object? nonce = null,Object? blockHash = freezed,Object? blockNumber = freezed,Object? transactionIndex = freezed,Object? from = null,Object? to = freezed,Object? value = null,Object? gas = null,Object? gasPrice = freezed,Object? maxFeePerGas = freezed,Object? maxPriorityFeePerGas = freezed,Object? input = null,Object? type = freezed,Object? chainId = freezed,Object? v = freezed,Object? r = freezed,Object? s = freezed,Object? accessList = freezed,Object? maxFeePerBlobGas = freezed,Object? blobVersionedHashes = freezed,Object? authorizationList = freezed,Object? yParity = freezed,}) {
   return _then(Transaction(
 hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,nonce: null == nonce ? _self.nonce : nonce // ignore: cast_nullable_to_non_nullable
@@ -87,7 +89,11 @@ as BigInt?,v: freezed == v ? _self.v : v // ignore: cast_nullable_to_non_nullabl
 as String?,r: freezed == r ? _self.r : r // ignore: cast_nullable_to_non_nullable
 as String?,s: freezed == s ? _self.s : s // ignore: cast_nullable_to_non_nullable
 as String?,accessList: freezed == accessList ? _self.accessList : accessList // ignore: cast_nullable_to_non_nullable
-as List<Object?>?,
+as List<Object?>?,maxFeePerBlobGas: freezed == maxFeePerBlobGas ? _self.maxFeePerBlobGas : maxFeePerBlobGas // ignore: cast_nullable_to_non_nullable
+as BigInt?,blobVersionedHashes: freezed == blobVersionedHashes ? _self.blobVersionedHashes : blobVersionedHashes // ignore: cast_nullable_to_non_nullable
+as List<String>?,authorizationList: freezed == authorizationList ? _self.authorizationList : authorizationList // ignore: cast_nullable_to_non_nullable
+as List<Authorization>?,yParity: freezed == yParity ? _self.yParity : yParity // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -172,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList, @HexBigIntNConverter()  BigInt? maxFeePerBlobGas,  List<String>? blobVersionedHashes, @_AuthorizationListConverter()  List<Authorization>? authorizationList, @JsonKey(readValue: _readYParity)@HexIntNConverter()  int? yParity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList);case _:
+return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList,_that.maxFeePerBlobGas,_that.blobVersionedHashes,_that.authorizationList,_that.yParity);case _:
   return orElse();
 
 }
@@ -193,10 +199,10 @@ return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList, @HexBigIntNConverter()  BigInt? maxFeePerBlobGas,  List<String>? blobVersionedHashes, @_AuthorizationListConverter()  List<Authorization>? authorizationList, @JsonKey(readValue: _readYParity)@HexIntNConverter()  int? yParity)  $default,) {final _that = this;
 switch (_that) {
 case _Transaction():
-return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList);case _:
+return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList,_that.maxFeePerBlobGas,_that.blobVersionedHashes,_that.authorizationList,_that.yParity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +219,10 @@ return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String hash, @HexIntConverter()  int nonce,  String? blockHash, @HexBigIntNConverter()  BigInt? blockNumber, @HexIntNConverter()  int? transactionIndex,  String from,  String? to, @HexBigIntConverter()  BigInt value, @HexBigIntConverter()  BigInt gas, @HexBigIntNConverter()  BigInt? gasPrice, @HexBigIntNConverter()  BigInt? maxFeePerGas, @HexBigIntNConverter()  BigInt? maxPriorityFeePerGas,  String input, @HexIntNConverter()  int? type, @HexBigIntNConverter()  BigInt? chainId,  String? v,  String? r,  String? s,  List<Object?>? accessList, @HexBigIntNConverter()  BigInt? maxFeePerBlobGas,  List<String>? blobVersionedHashes, @_AuthorizationListConverter()  List<Authorization>? authorizationList, @JsonKey(readValue: _readYParity)@HexIntNConverter()  int? yParity)?  $default,) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList);case _:
+return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.transactionIndex,_that.from,_that.to,_that.value,_that.gas,_that.gasPrice,_that.maxFeePerGas,_that.maxPriorityFeePerGas,_that.input,_that.type,_that.chainId,_that.v,_that.r,_that.s,_that.accessList,_that.maxFeePerBlobGas,_that.blobVersionedHashes,_that.authorizationList,_that.yParity);case _:
   return null;
 
 }
@@ -228,7 +234,7 @@ return $default(_that.hash,_that.nonce,_that.blockHash,_that.blockNumber,_that.t
 @JsonSerializable()
 
 class _Transaction implements Transaction {
-  const _Transaction({required this.hash, @HexIntConverter() required this.nonce, this.blockHash, @HexBigIntNConverter() this.blockNumber, @HexIntNConverter() this.transactionIndex, required this.from, this.to, @HexBigIntConverter() required this.value, @HexBigIntConverter() required this.gas, @HexBigIntNConverter() this.gasPrice, @HexBigIntNConverter() this.maxFeePerGas, @HexBigIntNConverter() this.maxPriorityFeePerGas, required this.input, @HexIntNConverter() this.type, @HexBigIntNConverter() this.chainId, this.v, this.r, this.s,  List<Object?>? accessList}): _accessList = accessList;
+  const _Transaction({required this.hash, @HexIntConverter() required this.nonce, this.blockHash, @HexBigIntNConverter() this.blockNumber, @HexIntNConverter() this.transactionIndex, required this.from, this.to, @HexBigIntConverter() required this.value, @HexBigIntConverter() required this.gas, @HexBigIntNConverter() this.gasPrice, @HexBigIntNConverter() this.maxFeePerGas, @HexBigIntNConverter() this.maxPriorityFeePerGas, required this.input, @HexIntNConverter() this.type, @HexBigIntNConverter() this.chainId, this.v, this.r, this.s,  List<Object?>? accessList, @HexBigIntNConverter() this.maxFeePerBlobGas,  List<String>? blobVersionedHashes, @_AuthorizationListConverter()  List<Authorization>? authorizationList, @JsonKey(readValue: _readYParity)@HexIntNConverter() this.yParity}): _accessList = accessList,_blobVersionedHashes = blobVersionedHashes,_authorizationList = authorizationList;
   factory _Transaction.fromJson(Map<String, dynamic> json) => _$TransactionFromJson(json);
 
 @override final  String hash;
@@ -258,6 +264,28 @@ class _Transaction implements Transaction {
   return EqualUnmodifiableListView(value);
 }
 
+@override@HexBigIntNConverter() final  BigInt? maxFeePerBlobGas;
+ final  List<String>? _blobVersionedHashes;
+@override List<String>? get blobVersionedHashes {
+  final value = _blobVersionedHashes;
+  if (value == null) return null;
+  if (_blobVersionedHashes is EqualUnmodifiableListView) return _blobVersionedHashes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+ final  List<Authorization>? _authorizationList;
+@override@_AuthorizationListConverter() List<Authorization>? get authorizationList {
+  final value = _authorizationList;
+  if (value == null) return null;
+  if (_authorizationList is EqualUnmodifiableListView) return _authorizationList;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// The signature parity. As in viem, derived from [v] when the node sent
+/// no `yParity`, and `null` for a legacy transaction.
+@override@JsonKey(readValue: _readYParity)@HexIntNConverter() final  int? yParity;
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
@@ -272,16 +300,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.blockHash, blockHash) || other.blockHash == blockHash)&&(identical(other.blockNumber, blockNumber) || other.blockNumber == blockNumber)&&(identical(other.transactionIndex, transactionIndex) || other.transactionIndex == transactionIndex)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.value, value) || other.value == value)&&(identical(other.gas, gas) || other.gas == gas)&&(identical(other.gasPrice, gasPrice) || other.gasPrice == gasPrice)&&(identical(other.maxFeePerGas, maxFeePerGas) || other.maxFeePerGas == maxFeePerGas)&&(identical(other.maxPriorityFeePerGas, maxPriorityFeePerGas) || other.maxPriorityFeePerGas == maxPriorityFeePerGas)&&(identical(other.input, input) || other.input == input)&&(identical(other.type, type) || other.type == type)&&(identical(other.chainId, chainId) || other.chainId == chainId)&&(identical(other.v, v) || other.v == v)&&(identical(other.r, r) || other.r == r)&&(identical(other.s, s) || other.s == s)&&const DeepCollectionEquality().equals(other._accessList, _accessList));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.nonce, nonce) || other.nonce == nonce)&&(identical(other.blockHash, blockHash) || other.blockHash == blockHash)&&(identical(other.blockNumber, blockNumber) || other.blockNumber == blockNumber)&&(identical(other.transactionIndex, transactionIndex) || other.transactionIndex == transactionIndex)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.value, value) || other.value == value)&&(identical(other.gas, gas) || other.gas == gas)&&(identical(other.gasPrice, gasPrice) || other.gasPrice == gasPrice)&&(identical(other.maxFeePerGas, maxFeePerGas) || other.maxFeePerGas == maxFeePerGas)&&(identical(other.maxPriorityFeePerGas, maxPriorityFeePerGas) || other.maxPriorityFeePerGas == maxPriorityFeePerGas)&&(identical(other.input, input) || other.input == input)&&(identical(other.type, type) || other.type == type)&&(identical(other.chainId, chainId) || other.chainId == chainId)&&(identical(other.v, v) || other.v == v)&&(identical(other.r, r) || other.r == r)&&(identical(other.s, s) || other.s == s)&&const DeepCollectionEquality().equals(other._accessList, _accessList)&&(identical(other.maxFeePerBlobGas, maxFeePerBlobGas) || other.maxFeePerBlobGas == maxFeePerBlobGas)&&const DeepCollectionEquality().equals(other._blobVersionedHashes, _blobVersionedHashes)&&const DeepCollectionEquality().equals(other._authorizationList, _authorizationList)&&(identical(other.yParity, yParity) || other.yParity == yParity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,hash,nonce,blockHash,blockNumber,transactionIndex,from,to,value,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,input,type,chainId,v,r,s,const DeepCollectionEquality().hash(_accessList)]);
+int get hashCode => Object.hashAll([runtimeType,hash,nonce,blockHash,blockNumber,transactionIndex,from,to,value,gas,gasPrice,maxFeePerGas,maxPriorityFeePerGas,input,type,chainId,v,r,s,const DeepCollectionEquality().hash(_accessList),maxFeePerBlobGas,const DeepCollectionEquality().hash(_blobVersionedHashes),const DeepCollectionEquality().hash(_authorizationList),yParity]);
 
 @override
 String toString() {
-  return 'Transaction(hash: $hash, nonce: $nonce, blockHash: $blockHash, blockNumber: $blockNumber, transactionIndex: $transactionIndex, from: $from, to: $to, value: $value, gas: $gas, gasPrice: $gasPrice, maxFeePerGas: $maxFeePerGas, maxPriorityFeePerGas: $maxPriorityFeePerGas, input: $input, type: $type, chainId: $chainId, v: $v, r: $r, s: $s, accessList: $accessList)';
+  return 'Transaction(hash: $hash, nonce: $nonce, blockHash: $blockHash, blockNumber: $blockNumber, transactionIndex: $transactionIndex, from: $from, to: $to, value: $value, gas: $gas, gasPrice: $gasPrice, maxFeePerGas: $maxFeePerGas, maxPriorityFeePerGas: $maxPriorityFeePerGas, input: $input, type: $type, chainId: $chainId, v: $v, r: $r, s: $s, accessList: $accessList, maxFeePerBlobGas: $maxFeePerBlobGas, blobVersionedHashes: $blobVersionedHashes, authorizationList: $authorizationList, yParity: $yParity)';
 }
 
 
@@ -292,7 +320,7 @@ abstract mixin class _$TransactionCopyWith<$Res> implements $TransactionCopyWith
   factory _$TransactionCopyWith(_Transaction value, $Res Function(_Transaction) _then) = __$TransactionCopyWithImpl;
 @override @useResult
 $Res call({
- String hash,@HexIntConverter() int nonce, String? blockHash,@HexBigIntNConverter() BigInt? blockNumber,@HexIntNConverter() int? transactionIndex, String from, String? to,@HexBigIntConverter() BigInt value,@HexBigIntConverter() BigInt gas,@HexBigIntNConverter() BigInt? gasPrice,@HexBigIntNConverter() BigInt? maxFeePerGas,@HexBigIntNConverter() BigInt? maxPriorityFeePerGas, String input,@HexIntNConverter() int? type,@HexBigIntNConverter() BigInt? chainId, String? v, String? r, String? s, List<Object?>? accessList
+ String hash,@HexIntConverter() int nonce, String? blockHash,@HexBigIntNConverter() BigInt? blockNumber,@HexIntNConverter() int? transactionIndex, String from, String? to,@HexBigIntConverter() BigInt value,@HexBigIntConverter() BigInt gas,@HexBigIntNConverter() BigInt? gasPrice,@HexBigIntNConverter() BigInt? maxFeePerGas,@HexBigIntNConverter() BigInt? maxPriorityFeePerGas, String input,@HexIntNConverter() int? type,@HexBigIntNConverter() BigInt? chainId, String? v, String? r, String? s, List<Object?>? accessList,@HexBigIntNConverter() BigInt? maxFeePerBlobGas, List<String>? blobVersionedHashes,@_AuthorizationListConverter() List<Authorization>? authorizationList,@JsonKey(readValue: _readYParity)@HexIntNConverter() int? yParity
 });
 
 
@@ -309,7 +337,7 @@ class __$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? hash = null,Object? nonce = null,Object? blockHash = freezed,Object? blockNumber = freezed,Object? transactionIndex = freezed,Object? from = null,Object? to = freezed,Object? value = null,Object? gas = null,Object? gasPrice = freezed,Object? maxFeePerGas = freezed,Object? maxPriorityFeePerGas = freezed,Object? input = null,Object? type = freezed,Object? chainId = freezed,Object? v = freezed,Object? r = freezed,Object? s = freezed,Object? accessList = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? hash = null,Object? nonce = null,Object? blockHash = freezed,Object? blockNumber = freezed,Object? transactionIndex = freezed,Object? from = null,Object? to = freezed,Object? value = null,Object? gas = null,Object? gasPrice = freezed,Object? maxFeePerGas = freezed,Object? maxPriorityFeePerGas = freezed,Object? input = null,Object? type = freezed,Object? chainId = freezed,Object? v = freezed,Object? r = freezed,Object? s = freezed,Object? accessList = freezed,Object? maxFeePerBlobGas = freezed,Object? blobVersionedHashes = freezed,Object? authorizationList = freezed,Object? yParity = freezed,}) {
   return _then(_Transaction(
 hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,nonce: null == nonce ? _self.nonce : nonce // ignore: cast_nullable_to_non_nullable
@@ -330,7 +358,11 @@ as BigInt?,v: freezed == v ? _self.v : v // ignore: cast_nullable_to_non_nullabl
 as String?,r: freezed == r ? _self.r : r // ignore: cast_nullable_to_non_nullable
 as String?,s: freezed == s ? _self.s : s // ignore: cast_nullable_to_non_nullable
 as String?,accessList: freezed == accessList ? _self._accessList : accessList // ignore: cast_nullable_to_non_nullable
-as List<Object?>?,
+as List<Object?>?,maxFeePerBlobGas: freezed == maxFeePerBlobGas ? _self.maxFeePerBlobGas : maxFeePerBlobGas // ignore: cast_nullable_to_non_nullable
+as BigInt?,blobVersionedHashes: freezed == blobVersionedHashes ? _self._blobVersionedHashes : blobVersionedHashes // ignore: cast_nullable_to_non_nullable
+as List<String>?,authorizationList: freezed == authorizationList ? _self._authorizationList : authorizationList // ignore: cast_nullable_to_non_nullable
+as List<Authorization>?,yParity: freezed == yParity ? _self.yParity : yParity // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

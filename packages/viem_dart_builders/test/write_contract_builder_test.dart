@@ -41,6 +41,27 @@ AbiParameter _p(String name, String type, {List<AbiParameter>? components}) =>
     AbiParameter(name: name, type: type, components: components);
 
 void main() {
+  test('passes the ABI errors to writeContract, and none when it has none', () {
+    final fn = _fn('transfer', [_p('to', 'address')], []);
+    const error = AbiError(
+      name: 'Insufficient',
+      inputs: [AbiParameter(name: 'needed', type: 'uint256')],
+    );
+
+    final withErrors = _emit(
+      buildWriteMethod(fn, 'transfer', TypeMapper(), errors: const [error]),
+    );
+    final without = _emit(buildWriteMethod(fn, 'transfer', TypeMapper()));
+
+    expect(withErrors, contains('errors: const ['));
+    expect(withErrors, contains("name: 'Insufficient'"));
+    expect(
+      withErrors,
+      contains("AbiParameter(name: 'needed', type: 'uint256')"),
+    );
+    expect(without, isNot(contains('errors:')));
+  });
+
   test('only payable/nonpayable functions become write methods', () {
     final functions = [
       _fn(

@@ -2,8 +2,8 @@
 
 This policy covers `viem_dart`: the Dart package in `packages/viem_dart/` (signing, hashing,
 encoding and decoding for EVM wallets and clients) and the code generator in
-`packages/viem_dart_builders/`. It is a personal open-source library under the MIT licence,
-maintained by [@kevinscheeren](https://github.com/kevinscheeren).
+`packages/viem_dart_builders/`. It is an open-source library under the MIT licence,
+maintained by the [wearenotabank](https://github.com/wearenotabank) organisation.
 
 ## Supported versions
 
@@ -14,13 +14,13 @@ A vulnerability is fixed in the versions below and in nothing older.
 | `viem_dart` (tag `viem_dart-vX.Y.Z`) | the latest release, and the latest release of the previous minor version |
 | `viem_dart_builders` | the same release train as `viem_dart` |
 
-The first release is `0.1.0` (see [`CHANGELOG.md`](packages/viem_dart/CHANGELOG.md)). Until a
-second one exists, only that release and the latest commit on `development` are fixed.
+The latest release is `0.2.0` (see [`CHANGELOG.md`](packages/viem_dart/CHANGELOG.md)). The table
+applies from the next minor version on; until then, `0.2.0` and the latest commit on `development` are fixed.
 
 ## Report a vulnerability privately
 
 **Use GitHub private vulnerability reporting.** On the repository's **Security** tab, choose
-**Report a vulnerability** (<https://github.com/kevinscheeren/viem_dart/security/advisories/new>).
+**Report a vulnerability** (<https://github.com/wearenotabank/viem_dart/security/advisories/new>).
 The report is visible only to the maintainer, and a fix can be prepared in a private fork before
 it is disclosed.
 

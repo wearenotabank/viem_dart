@@ -12,6 +12,29 @@ void main() {
     });
   });
 
+  group('isAddress strict mode (viem parity)', () {
+    const valid = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed';
+    // One letter's case flipped: right shape, wrong EIP-55 checksum.
+    const badChecksum = '0x5AAeb6053F3E94C9b9A09f33669435E7Ef1BeAed';
+
+    test('strict (the default) rejects a wrong checksum', () {
+      expect(isAddress(badChecksum), isFalse);
+      expect(isAddress(badChecksum, strict: true), isFalse);
+    });
+    test('strict accepts a valid checksum and an all-lowercase address', () {
+      expect(isAddress(valid), isTrue);
+      expect(isAddress(valid.toLowerCase()), isTrue);
+    });
+    test('strict: false checks the shape only', () {
+      expect(isAddress(badChecksum, strict: false), isTrue);
+      expect(isAddress('0x5aAeb6', strict: false), isFalse);
+    });
+    test('getAddress and isAddressEqual still accept a wrong checksum', () {
+      expect(getAddress(badChecksum), valid);
+      expect(isAddressEqual(badChecksum, valid), isTrue);
+    });
+  });
+
   group('isAddressEqual', () {
     test('ignores checksum casing', () {
       expect(

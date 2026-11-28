@@ -22,6 +22,20 @@ class ViemError implements Exception {
   /// The lower-level error that triggered this one, if any.
   final Object? cause;
 
+  /// Follows the [cause] chain from this error (viem's `BaseError.walk`):
+  /// the first error for which [test] holds, or `null` if none does. Without
+  /// a [test], the innermost error of the chain (possibly this one).
+  Object? walk([bool Function(Object error)? test]) {
+    Object? current = this;
+    while (current != null) {
+      if (test != null && test(current)) return current;
+      final next = current is ViemError ? current.cause : null;
+      if (next == null) return test == null ? current : null;
+      current = next;
+    }
+    return null;
+  }
+
   @override
   String toString() {
     final buffer = StringBuffer(shortMessage);

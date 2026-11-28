@@ -25,5 +25,22 @@
       { "name": "to", "type": "address", "indexed": true },
       { "name": "value", "type": "uint256", "indexed": false }
     ]
+  },
+  {
+    "type": "event",
+    "name": "Note",
+    "anonymous": false,
+    "inputs": [
+      { "name": "tag", "type": "bytes", "indexed": true },
+      { "name": "n", "type": "uint256", "indexed": false }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InsufficientBalance",
+    "inputs": [
+      { "name": "available", "type": "uint256" },
+      { "name": "needed", "type": "uint256" }
+    ]
   }
 ]

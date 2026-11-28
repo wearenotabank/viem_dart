@@ -34,6 +34,18 @@ _Transaction _$TransactionFromJson(Map<String, dynamic> json) => _Transaction(
   r: json['r'] as String?,
   s: json['s'] as String?,
   accessList: json['accessList'] as List<dynamic>?,
+  maxFeePerBlobGas: const HexBigIntNConverter().fromJson(
+    json['maxFeePerBlobGas'] as String?,
+  ),
+  blobVersionedHashes: (json['blobVersionedHashes'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+  authorizationList: const _AuthorizationListConverter().fromJson(
+    json['authorizationList'] as List?,
+  ),
+  yParity: const HexIntNConverter().fromJson(
+    _readYParity(json, 'yParity') as String?,
+  ),
 );
 
 Map<String, dynamic> _$TransactionToJson(_Transaction instance) =>
@@ -61,4 +73,12 @@ Map<String, dynamic> _$TransactionToJson(_Transaction instance) =>
       'r': instance.r,
       's': instance.s,
       'accessList': instance.accessList,
+      'maxFeePerBlobGas': const HexBigIntNConverter().toJson(
+        instance.maxFeePerBlobGas,
+      ),
+      'blobVersionedHashes': instance.blobVersionedHashes,
+      'authorizationList': const _AuthorizationListConverter().toJson(
+        instance.authorizationList,
+      ),
+      'yParity': const HexIntNConverter().toJson(instance.yParity),
     };

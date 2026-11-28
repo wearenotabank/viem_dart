@@ -40,7 +40,7 @@ void main() {
         return '0x000000000000000000000000000000000000000000000000000000000000002a';
       });
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: transport),
       );
@@ -53,7 +53,7 @@ void main() {
 
     test('throws ArgumentError for an unknown function name', () {
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: _FakeTransport((_, _) => null)),
       );
@@ -67,7 +67,7 @@ void main() {
         return '0x0000000000000000000000000000000000000000000000000000000000000001';
       });
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: transport),
       );
@@ -82,7 +82,7 @@ void main() {
 
     test('throws ArgumentError when no overload matches the arg count', () {
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: _FakeTransport((_, _) => null)),
       );
@@ -101,12 +101,15 @@ void main() {
     test('sends from/value and decodes the result', () async {
       final transport = _FakeTransport((method, params) {
         final callObject = params[0] as Map;
-        expect(callObject['from'], '0xsender');
+        expect(
+          callObject['from'],
+          '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
+        );
         expect(callObject['data'], startsWith('0xa9059cbb')); // transfer
         return '0x0000000000000000000000000000000000000000000000000000000000000001';
       });
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: transport),
       );
@@ -114,7 +117,7 @@ void main() {
       final result = await contract.simulate('transfer', [
         '0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359',
         BigInt.from(1000),
-      ], '0xsender');
+      ], '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed');
       expect(result, true);
     });
   });
@@ -124,11 +127,11 @@ void main() {
       final transport = _FakeTransport((method, params) {
         expect(method, 'eth_getLogs');
         final filter = params[0] as Map;
-        expect(filter['address'], '0xcontract');
+        expect(filter['address'], '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB');
         final topics = filter['topics'] as List;
         return [
           {
-            'address': '0xcontract',
+            'address': '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
             'topics': [topics[0], padHex('0xabc'), padHex('0xdef')],
             'data': bytesToHex(
               encodeAbiParameters(
@@ -140,7 +143,7 @@ void main() {
         ];
       });
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: transport),
       );
@@ -152,7 +155,7 @@ void main() {
 
     test('throws ArgumentError for an unknown event name', () {
       final contract = getContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: abi,
         client: PublicClient(transport: _FakeTransport((_, _) => null)),
       );

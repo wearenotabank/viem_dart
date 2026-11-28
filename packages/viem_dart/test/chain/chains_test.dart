@@ -15,6 +15,27 @@ void main() {
       expect(anvil.id, 31337);
     });
 
+    test('carry the block time viem defines (pinned for these chains)', () {
+      expect(mainnet.blockTime, const Duration(seconds: 12));
+      expect(base.blockTime, const Duration(milliseconds: 200));
+      expect(arbitrum.blockTime, const Duration(milliseconds: 250));
+      expect(polygon.blockTime, const Duration(seconds: 2));
+      expect(bsc.blockTime, const Duration(milliseconds: 750));
+      // From viem's shared `chainConfig` spreads.
+      expect(optimism.blockTime, const Duration(seconds: 2));
+      expect(zksyncInMemoryNode.blockTime, const Duration(seconds: 1));
+      expect(celo.blockTime, const Duration(seconds: 1));
+      expect(sepolia.blockTime, isNull);
+      expect(anvil.blockTime, isNull);
+    });
+
+    test('carry the fee multiplier viem defines (pinned for these chains)', () {
+      expect(hyperEvm.baseFeeMultiplier, 2);
+      expect(hyperliquidEvmTestnet.baseFeeMultiplier, 2);
+      expect(mainnet.baseFeeMultiplier, isNull);
+      expect(base.baseFeeMultiplier, isNull);
+    });
+
     test('have a name and at least one RPC URL', () {
       for (final chain in [
         mainnet,

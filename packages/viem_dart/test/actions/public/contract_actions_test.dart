@@ -18,6 +18,20 @@ class _FakeTransport extends Transport {
       );
 }
 
+/// A node answering `eth_newFilter`, then `eth_getFilterChanges` with
+/// [first] once and [later] on every further poll.
+_FakeTransport _watchTransport(List<Object?> first, Object? later) {
+  var polls = 0;
+  return _FakeTransport(
+    (method, params) => switch (method) {
+      'eth_newFilter' => '0xfilter',
+      'eth_getFilterChanges' => polls++ == 0 ? first : [later],
+      'eth_uninstallFilter' => true,
+      _ => throw StateError('unexpected method $method'),
+    },
+  );
+}
+
 void main() {
   final balanceOf =
       parseAbiItem('function balanceOf(address owner) view returns (uint256)')
@@ -52,7 +66,7 @@ void main() {
       final client = PublicClient(transport: transport);
 
       final result = await client.readContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: balanceOf,
         args: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'],
       );
@@ -71,7 +85,7 @@ void main() {
       final client = PublicClient(transport: transport);
 
       final result = await client.readContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: multiOutput,
       );
       expect(result, [BigInt.from(100), BigInt.from(2)]);
@@ -150,12 +164,12 @@ void main() {
       );
 
       final atLatest = client.readContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: balanceOf,
         args: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'],
       );
       final atBlockOne = client.readContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: balanceOf,
         args: ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'],
         blockNumber: BigInt.one,
@@ -196,7 +210,13 @@ void main() {
       expect(await ok, BigInt.one);
       await expectLater(
         reverted,
-        throwsA(isA<ContractFunctionRevertedError>()),
+        throwsA(
+          isA<ContractFunctionExecutionError>().having(
+            (e) => e.cause,
+            'cause',
+            isA<ContractFunctionRevertedError>(),
+          ),
+        ),
       );
     });
 
@@ -229,6 +249,14 @@ void main() {
         return (await Future.wait(calls)).first;
       }
 
+      ContractFunctionRevertedError causeOf(Object error) {
+        final wrapped = error as ContractFunctionExecutionError;
+        expect(wrapped.functionName, 'balanceOf');
+        expect(wrapped.contractAddress, isNotNull);
+        expect(wrapped.args, ['0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed']);
+        return wrapped.cause as ContractFunctionRevertedError;
+      }
+
       test(
         'an Error(string) revert keeps its data and decodes the reason',
         () async {
@@ -240,32 +268,31 @@ void main() {
             ),
           ]);
 
-          final error = await revertOf(data) as ContractFunctionRevertedError;
+          final error = causeOf(await revertOf(data));
 
-          expect(error.data, data);
+          expect(error.raw, data);
           expect(error.reason, 'boom');
           expect(error.functionName, 'balanceOf');
         },
       );
 
-      test(
-        'a custom-error revert keeps its data for decodeErrorResult',
-        () async {
-          final nope = parseAbiItem('error Nope(uint256 code)') as AbiError;
-          final data = encodeErrorResult(nope, [BigInt.from(42)]);
+      test('a custom-error revert keeps its data and is not decoded without '
+          'the error', () async {
+        final nope = parseAbiItem('error Nope(uint256 code)') as AbiError;
+        final data = encodeErrorResult(nope, [BigInt.from(42)]);
 
-          final error = await revertOf(data) as ContractFunctionRevertedError;
+        final error = causeOf(await revertOf(data));
 
-          expect(error.reason, isNull);
-          expect(decodeErrorResult(nope, error.data!), [BigInt.from(42)]);
-        },
-      );
+        expect(error.reason, isNull);
+        expect(error.data, isNull);
+        expect(error.signature, bytesToHex(data.sublist(0, 4)));
+        expect(decodeErrorResult(nope, error.raw!), [BigInt.from(42)]);
+      });
 
       test('a bare revert has empty data and no reason', () async {
-        final error =
-            await revertOf(Uint8List(0)) as ContractFunctionRevertedError;
+        final error = causeOf(await revertOf(Uint8List(0)));
 
-        expect(error.data, isEmpty);
+        expect(error.raw, isEmpty);
         expect(error.reason, isNull);
       });
 
@@ -274,9 +301,9 @@ void main() {
         () async {
           final data = Uint8List.fromList([0x08, 0xc3, 0x79, 0xa0, 0x01]);
 
-          final error = await revertOf(data) as ContractFunctionRevertedError;
+          final error = causeOf(await revertOf(data));
 
-          expect(error.data, data);
+          expect(error.raw, data);
           expect(error.reason, isNull);
         },
       );
@@ -328,7 +355,10 @@ void main() {
     test('sends from/value and decodes the result', () async {
       final transport = _FakeTransport((method, params) {
         final callObject = params[0] as Map;
-        expect(callObject['from'], '0xsender');
+        expect(
+          callObject['from'],
+          '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
+        );
         expect(
           callObject['data'],
           startsWith('0xa9059cbb'),
@@ -338,10 +368,10 @@ void main() {
       final client = PublicClient(transport: transport);
 
       final result = await client.simulateContract(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         abi: transfer,
         args: ['0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359', BigInt.from(1000)],
-        from: '0xsender',
+        from: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
       );
       expect(result, true);
     });
@@ -510,18 +540,36 @@ void main() {
     });
   });
 
+  group('watchContractEvent arguments', () {
+    test('an invalid argument is an error event, not a throw at the call', () {
+      final client = PublicClient(
+        transport: _FakeTransport((method, params) => throw StateError('no')),
+      );
+      late final Stream<Map<String, Object?>> stream;
+      expect(
+        () => stream = client.watchContractEvent(
+          address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
+          event: transferEvent,
+          args: {'from': 'not-an-address'},
+        ),
+        returnsNormally,
+      );
+      expect(stream, emitsInOrder([emitsError(isA<Object>()), emitsDone]));
+    });
+  });
+
   group('getContractEvents', () {
     test('filters by the event signature and decodes returned logs', () async {
       final transport = _FakeTransport((method, params) {
         expect(method, 'eth_getLogs');
         final filter = params[0] as Map;
-        expect(filter['address'], '0xcontract');
+        expect(filter['address'], '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB');
         final topics = filter['topics'] as List;
         expect(topics[0], isNotNull); // signature hash always present
 
         return [
           {
-            'address': '0xcontract',
+            'address': '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
             'topics': [topics[0], padHex('0xabc'), padHex('0xdef')],
             'data': bytesToHex(
               encodeAbiParameters(
@@ -535,11 +583,370 @@ void main() {
       final client = PublicClient(transport: transport);
 
       final events = await client.getContractEvents(
-        address: '0xcontract',
+        address: '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB',
         event: transferEvent,
       );
       expect(events, hasLength(1));
       expect(events.single['value'], BigInt.from(500));
     });
+
+    group(
+      'a log that does not fit the event (viem: strict defaults to false)',
+      () {
+        // ERC-721's `Transfer` indexes the token id; an ERC-20 contract emits
+        // the same signature hash with the value in the data instead.
+        final erc721 =
+            parseAbiItem(
+                  'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)',
+                )
+                as AbiEvent;
+        const token = '0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB';
+        final from = padHex('0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed');
+        final to = padHex('0xfb6916095ca1df60bb79ce92ce3ea74c37c5d359');
+        final signature = encodeEventTopics(erc721).first!;
+        final fitting = <String, Object?>{
+          'address': token,
+          'topics': [signature, from, to, padHex('0x7')],
+          'data': '0x',
+        };
+        final unfit = <String, Object?>{
+          'address': token,
+          'topics': [signature, from, to],
+          'data': bytesToHex(
+            encodeAbiParameters(
+              [const AbiParameter(name: 'value', type: 'uint256')],
+              [BigInt.from(5)],
+            ),
+          ),
+        };
+
+        test(
+          'getContractEvents keeps it by default, decoded as far as it goes',
+          () async {
+            final client = PublicClient(
+              transport: _FakeTransport((method, params) => [fitting, unfit]),
+            );
+            final events = await client.getContractEvents(
+              address: token,
+              event: erc721,
+            );
+            expect(events, hasLength(2));
+            expect(events[0]['tokenId'], BigInt.from(7));
+            // The missing indexed value is read from the data, as viem does.
+            expect(events[1]['tokenId'], BigInt.from(5));
+          },
+        );
+
+        test(
+          'getContractEvents skips it with strict: true, without failing',
+          () async {
+            final client = PublicClient(
+              transport: _FakeTransport((method, params) => [fitting, unfit]),
+            );
+            final events = await client.getContractEvents(
+              address: token,
+              event: erc721,
+              strict: true,
+            );
+            expect(events, hasLength(1));
+            expect(events.single['tokenId'], BigInt.from(7));
+          },
+        );
+
+        test(
+          'watchContractEvent keeps it by default and keeps polling',
+          () async {
+            final client = PublicClient(
+              transport: _watchTransport([fitting, unfit], fitting),
+            );
+            final events = await client
+                .watchContractEvent(
+                  address: token,
+                  event: erc721,
+                  pollingInterval: const Duration(milliseconds: 5),
+                )
+                .take(3)
+                .toList();
+            expect(events.map((e) => e['tokenId']), [
+              BigInt.from(7),
+              BigInt.from(5),
+              BigInt.from(7),
+            ]);
+          },
+        );
+
+        test(
+          'watchContractEvent: cancel returns well inside one interval',
+          () async {
+            final client = PublicClient(
+              transport: _watchTransport([fitting], fitting),
+            );
+            final subscription = client
+                .watchContractEvent(
+                  address: token,
+                  event: erc721,
+                  pollingInterval: const Duration(seconds: 30),
+                )
+                .listen((_) {});
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+            await subscription.cancel().timeout(const Duration(seconds: 2));
+          },
+        );
+
+        test(
+          'watchContractEvent skips it with strict: true; the stream stays open',
+          () async {
+            final client = PublicClient(
+              transport: _watchTransport([fitting, unfit], fitting),
+            );
+            final events = await client
+                .watchContractEvent(
+                  address: token,
+                  event: erc721,
+                  pollingInterval: const Duration(milliseconds: 5),
+                  strict: true,
+                )
+                .take(2)
+                .toList();
+            expect(events.map((e) => e['tokenId']), [
+              BigInt.from(7),
+              BigInt.from(7),
+            ]);
+          },
+        );
+
+        test(
+          'data that cannot be decoded: kept by default, skipped when strict',
+          () async {
+            final said =
+                parseAbiItem('event Said(address indexed from, string s)')
+                    as AbiEvent;
+            final data = Uint8List.fromList(
+              encodeAbiParameters(
+                [const AbiParameter(name: 's', type: 'string')],
+                ['hello'],
+              ),
+            );
+            final garbled = <String, Object?>{
+              'address': token,
+              'topics': [encodeEventTopics(said).first!, from],
+              'data': bytesToHex(data.sublist(0, 40)),
+            };
+            final client = PublicClient(
+              transport: _FakeTransport((method, params) => [garbled]),
+            );
+            final kept = await client.getContractEvents(
+              address: token,
+              event: said,
+            );
+            expect(kept, hasLength(1));
+            expect(kept.single.keys, ['from']);
+            expect(
+              await client.getContractEvents(
+                address: token,
+                event: said,
+                strict: true,
+              ),
+              isEmpty,
+            );
+          },
+        );
+
+        group('a malformed log (viem: skipped, or kept with no arguments)', () {
+          final shortTopic = <String, Object?>{
+            'address': token,
+            'topics': [signature, from, '0x${'00' * 31}', padHex('0x7')],
+            'data': '0x',
+          };
+          final badData = <String, Object?>{
+            'address': token,
+            'topics': [signature, from, to],
+            'data': '0xzz',
+          };
+          final otherEvent = <String, Object?>{
+            'address': token,
+            'topics': [padHex('0x1234'), from, to, padHex('0x7')],
+            'data': '0x',
+          };
+          final noTopics = <String, Object?>{
+            'address': token,
+            'topics': <String>[],
+            'data': '0x',
+          };
+          final malformed = [shortTopic, badData, otherEvent, noTopics];
+
+          test(
+            'getContractEvents keeps the first two, skips the rest',
+            () async {
+              final client = PublicClient(
+                transport: _FakeTransport((method, params) => malformed),
+              );
+              final events = await client.getContractEvents(
+                address: token,
+                event: erc721,
+              );
+              // A 31-byte topic: nothing decodes, empty arguments.
+              expect(events[0], isEmpty);
+              // Data that is not hex: the topics still decode, the argument
+              // read from the data is left out.
+              expect(events[1].keys, ['from', 'to']);
+              expect(events, hasLength(2));
+            },
+          );
+
+          test('getContractEvents with args skips a kept log that lacks the '
+              'filtered argument', () async {
+            final client = PublicClient(
+              transport: _FakeTransport(
+                (method, params) => [shortTopic, badData, fitting],
+              ),
+            );
+            final events = await client.getContractEvents(
+              address: token,
+              event: erc721,
+              args: {'from': '0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed'},
+            );
+            // The 31-byte topic log decodes to {}: no `from`, so dropped.
+            expect(events, hasLength(2));
+            expect(events[0].keys, ['from', 'to']);
+            expect(events[1]['tokenId'], BigInt.from(7));
+          });
+
+          test('getContractEvents with strict: true skips all four', () async {
+            final client = PublicClient(
+              transport: _FakeTransport((method, params) => malformed),
+            );
+            expect(
+              await client.getContractEvents(
+                address: token,
+                event: erc721,
+                strict: true,
+              ),
+              isEmpty,
+            );
+          });
+
+          test(
+            'watchContractEvent stays open and emits what viem keeps',
+            () async {
+              final client = PublicClient(
+                transport: _watchTransport(malformed, fitting),
+              );
+              final events = await client
+                  .watchContractEvent(
+                    address: token,
+                    event: erc721,
+                    pollingInterval: const Duration(milliseconds: 5),
+                  )
+                  .take(3)
+                  .toList();
+              expect(events[0], isEmpty);
+              expect(events[1].keys, ['from', 'to']);
+              expect(events[2]['tokenId'], BigInt.from(7));
+            },
+          );
+
+          test('watchContractEvent with strict: true stays open', () async {
+            final client = PublicClient(
+              transport: _watchTransport(malformed, fitting),
+            );
+            final events = await client
+                .watchContractEvent(
+                  address: token,
+                  event: erc721,
+                  pollingInterval: const Duration(milliseconds: 5),
+                  strict: true,
+                )
+                .take(1)
+                .toList();
+            expect(events.single['tokenId'], BigInt.from(7));
+          });
+
+          test('an anonymous event is skipped when it does not fit', () async {
+            final anon =
+                parseAbiItem('event Ping(address indexed from) anonymous')
+                    as AbiEvent;
+            final client = PublicClient(
+              transport: _FakeTransport(
+                (method, params) => [
+                  {
+                    'address': token,
+                    'topics': [from],
+                    'data': '0x',
+                  },
+                  {
+                    'address': token,
+                    'topics': [from, to],
+                    'data': '0x',
+                  },
+                  {
+                    'address': token,
+                    'topics': ['0x12'],
+                    'data': '0x',
+                  },
+                ],
+              ),
+            );
+            final events = await client.getContractEvents(
+              address: token,
+              event: anon,
+            );
+            expect(events, hasLength(1));
+            expect(events.single.keys, ['from']);
+          });
+        });
+
+        test('Contract.getEvents passes strict on', () async {
+          final contract = getContract(
+            client: PublicClient(
+              transport: _FakeTransport((method, params) => [fitting, unfit]),
+            ),
+            address: token,
+            abi: [erc721],
+          );
+          expect(await contract.getEvents('Transfer'), hasLength(2));
+          expect(
+            await contract.getEvents('Transfer', strict: true),
+            hasLength(1),
+          );
+        });
+
+        test('Contract.watchEvent passes strict on', () async {
+          final contract = getContract(
+            client: PublicClient(
+              transport: _watchTransport([fitting, unfit], fitting),
+            ),
+            address: token,
+            abi: [erc721],
+          );
+          const interval = Duration(milliseconds: 5);
+          final kept = await contract
+              .watchEvent('Transfer', pollingInterval: interval)
+              .take(3)
+              .toList();
+          expect(kept.map((e) => e['tokenId']), [
+            BigInt.from(7),
+            BigInt.from(5),
+            BigInt.from(7),
+          ]);
+
+          final strict = getContract(
+            client: PublicClient(
+              transport: _watchTransport([fitting, unfit], fitting),
+            ),
+            address: token,
+            abi: [erc721],
+          );
+          final skipped = await strict
+              .watchEvent('Transfer', pollingInterval: interval, strict: true)
+              .take(2)
+              .toList();
+          expect(skipped.map((e) => e['tokenId']), [
+            BigInt.from(7),
+            BigInt.from(7),
+          ]);
+        });
+      },
+    );
   });
 }

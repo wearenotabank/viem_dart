@@ -278,8 +278,28 @@ void main() {
     test('invalid address throws', () {
       expect(
         () => encodeAbiParameters([_address], ['not-an-address']),
-        throwsFormatException,
+        throwsA(isA<InvalidAddressError>()),
       );
+    });
+
+    test('an address with a wrong checksum throws, as in viem', () {
+      // One letter's case flipped in a valid checksummed address.
+      expect(
+        () => encodeAbiParameters(
+          [_address],
+          ['0x5AAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'],
+        ),
+        throwsA(isA<InvalidAddressError>()),
+      );
+    });
+
+    test('an all-lowercase and a correctly checksummed address pass', () {
+      for (final address in [
+        '0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed',
+        '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
+      ]) {
+        expect(encodeAbiParameters([_address], [address]), hasLength(32));
+      }
     });
 
     test('fixed bytes with wrong length throws', () {

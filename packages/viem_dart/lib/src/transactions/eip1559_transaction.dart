@@ -7,7 +7,9 @@ import '../crypto/rlp_item.dart';
 import '../crypto/secp256k1.dart' as secp256k1;
 import '../utils/hex.dart';
 import 'access_list_rlp.dart';
+import 'assert_transaction.dart';
 import 'transaction_envelope.dart';
+import 'transaction_to.dart';
 
 /// The EIP-2718 transaction-type byte identifying an EIP-1559 (dynamic
 /// fee) transaction on the wire.
@@ -17,14 +19,19 @@ const int eip1559TransactionType = 0x02;
 /// the RLP list `[chainId, nonce, maxPriorityFeePerGas, maxFeePerGas,
 /// gasLimit, to, value, data, accessList]`, plus `[yParity, r, s]` once
 /// [tx] is signed.
+///
+/// Runs viem's `assertTransactionEip1559` first, as viem's serialiser does
+/// (see [assertTransactionEip1559]); a rejected transaction throws and nothing is
+/// encoded. That covers [hashEip1559Transaction] and [signEip1559Transaction].
 Uint8List serializeEip1559Transaction(Eip1559Transaction tx) {
+  assertTransactionEip1559(tx);
   final fields = <RlpItem>[
     RlpItem.bytes(rlpBytesFromBigInt(tx.chainId)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.nonce)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.maxPriorityFeePerGas)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.maxFeePerGas)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.gasLimit)),
-    RlpItem.bytes(tx.to == null ? Uint8List(0) : hexToBytes(tx.to!)),
+    RlpItem.bytes(transactionToBytes(tx.to)),
     RlpItem.bytes(rlpBytesFromBigInt(tx.value)),
     RlpItem.bytes(tx.data),
     encodeAccessListRlp(tx.accessList),

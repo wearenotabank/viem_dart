@@ -20,6 +20,7 @@ Class buildWriteContractClass({
   required String className,
   required List<AbiFunction> functions,
   required TypeMapper typeMapper,
+  List<AbiError> errors = const [],
 }) {
   final writeFunctions = functions
       .where(
@@ -76,7 +77,12 @@ Class buildWriteContractClass({
       )
       ..methods.addAll([
         for (var i = 0; i < writeFunctions.length; i++)
-          buildWriteMethod(writeFunctions[i], methodNames[i], typeMapper),
+          buildWriteMethod(
+            writeFunctions[i],
+            methodNames[i],
+            typeMapper,
+            errors: errors,
+          ),
       ]),
   );
 }
@@ -84,7 +90,12 @@ Class buildWriteContractClass({
 /// Builds a single typed write method for ABI function [fn], named
 /// [methodName] (already disambiguated against sibling overloads — see
 /// [uniqueNames]).
-Method buildWriteMethod(AbiFunction fn, String methodName, TypeMapper mapper) {
+Method buildWriteMethod(
+  AbiFunction fn,
+  String methodName,
+  TypeMapper mapper, {
+  List<AbiError> errors = const [],
+}) {
   final inputNames = uniqueNames(
     fn.inputs.map((p) => p.name).toList(),
     fallbackPrefix: 'arg',
@@ -155,6 +166,7 @@ Method buildWriteMethod(AbiFunction fn, String methodName, TypeMapper mapper) {
         'address: address, '
         'abi: ${_abiFunctionExprSource(fn)}, '
         'args: [$argsList], '
+        '${errors.isEmpty ? '' : 'errors: ${_abiErrorsExprSource(errors)}, '}'
         'from: from, '
         'value: value, '
         'gas: gas, '
@@ -170,4 +182,11 @@ Method buildWriteMethod(AbiFunction fn, String methodName, TypeMapper mapper) {
 /// source text, not a nested `Expression`).
 String _abiFunctionExprSource(AbiFunction fn) => abiFunctionLiteral(
   fn,
+).accept(DartEmitter(useNullSafetySyntax: true)).toString();
+
+/// See the identically-named helper in `read_contract_builder.dart`: the
+/// `const [AbiError(...), ...]` list a write passes so that a revert is
+/// decoded against the ABI's custom errors, as source text.
+String _abiErrorsExprSource(List<AbiError> errors) => literalConstList(
+  errors.map(abiErrorLiteral).toList(),
 ).accept(DartEmitter(useNullSafetySyntax: true)).toString();

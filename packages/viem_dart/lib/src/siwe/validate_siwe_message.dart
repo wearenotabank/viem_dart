@@ -33,7 +33,7 @@ bool validateSiweMessage({
 
   final messageAddress = message.address;
   if (messageAddress == null) return false;
-  if (!isAddress(messageAddress)) return false;
+  if (!isAddress(messageAddress, strict: false)) return false;
   if (address != null && !isAddressEqual(messageAddress, address)) {
     return false;
   }

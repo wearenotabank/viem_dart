@@ -9,6 +9,7 @@ import '../../abi/human_readable/parse_abi.dart';
 import '../../client/client.dart';
 import '../../crypto/secp256k1.dart' as secp256k1;
 import '../../crypto/signature.dart';
+import '../../errors/contract_error.dart';
 import '../../errors/rpc_error.dart';
 import '../../utils/address.dart';
 import '../../utils/hex.dart';
@@ -96,9 +97,12 @@ extension VerifyHashActions on PublicClient {
     BigInt? blockNumber,
     String blockTag = 'latest',
   }) async {
-    if (!isAddress(address)) {
+    if (!isAddress(address, strict: false)) {
       throw ArgumentError.value(address, 'address', 'is not an address');
     }
+    // Shape-only, as viem (it goes through `getAddress`): the checksum is
+    // normalised here so the strict encoding and call checks below pass.
+    address = getAddress(address);
     final hashBytes = _toBytes(hash, 'hash');
     if (hashBytes.length != 32) {
       throw ArgumentError.value(
@@ -157,8 +161,15 @@ extension VerifyHashActions on PublicClient {
       final returned = hexToBytes(result! as String);
       return returned.length == 32 &&
           hexToBigInt(bytesToHex(returned)) == BigInt.one;
-    } on RpcError catch (error) {
-      if (_isCallFailure(error)) return false;
+    } on Object catch (error) {
+      // `call` wraps the node's error in a `CallExecutionError`; the
+      // deployless call below sends the request itself and throws it bare.
+      final rpcError = error is RpcError
+          ? error
+          : error is CallExecutionError
+          ? error.walk((e) => e is RpcError)
+          : null;
+      if (rpcError is RpcError && _isCallFailure(rpcError)) return false;
       rethrow;
     }
   }
@@ -190,7 +201,7 @@ _Erc6492Wrapper? _decodeErc6492Wrapper(Uint8List signature) {
     );
   } on Object {
     // The bytes are the caller's input, and the decoder reports a bad offset
-    // or length in several ways (a `RangeError`, an `AbiError`, ...).
+    // or length in several ways (a `ViemError`, a `FormatException`, ...).
     return null;
   }
 }
@@ -227,7 +238,8 @@ bool _isSignedBy(String address, Uint8List hash, Uint8List signature) {
 bool _isCallFailure(RpcError error) =>
     error.code == 3 ||
     error.code == -32015 ||
+    error.isExecutionReverted ||
     RegExp(
       r'revert|vm execution error|evm error|out of gas|invalid opcode',
       caseSensitive: false,
-    ).hasMatch(error.shortMessage);
+    ).hasMatch(error.details);

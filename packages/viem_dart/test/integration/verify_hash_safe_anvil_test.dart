@@ -242,7 +242,7 @@ void main() {
           // The fork's head is the pinned block (the deployments of our own
           // helpers in setUpAll mine on top of it).
           expect(
-            await client.getBlockNumber(),
+            await client.getBlockNumber(cacheTime: Duration.zero),
             greaterThanOrEqualTo(BigInt.from(baseForkBlockNumber)),
           );
           for (final entry in baseForkCodeHashes.entries) {

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../errors/abi_error.dart';
+import '../errors/address_error.dart';
 import '../utils/address.dart';
 import '../utils/hex.dart';
 import 'abi_parameter.dart';
@@ -153,9 +154,10 @@ Uint8List _encodeIntChecked(BigInt value, int bits, String type) {
 }
 
 Uint8List _encodeAddress(String address) {
-  if (!isAddress(address)) {
-    throw FormatException('`$address` is not a valid address.');
-  }
+  // Strict, as viem's `encodeAbiParameters`: only an all-lowercase address or
+  // one with a correct EIP-55 checksum passes; a mixed-case address with a
+  // wrong checksum and an all-uppercase address are rejected.
+  if (!isAddress(address)) throw InvalidAddressError(address: address);
   return hexToBytes(padHex(address.toLowerCase()));
 }
 

@@ -18,12 +18,15 @@ import 'generated_probe_contract.dart';
 
 final _nope = parseAbiItem('error Nope(uint256 code)') as AbiError;
 
-/// Runs [action], which must revert, and returns the [RpcError] it threw.
+/// Runs [action], which must revert, and returns the [RpcError] at the end
+/// of the error it threw (the generated methods wrap it, as viem's do).
 Future<RpcError> revertOf(Future<Object?> Function() action) async {
   try {
     await action();
-  } on RpcError catch (error) {
-    return error;
+  } on ViemError catch (error) {
+    final rpcError = error.walk((e) => e is RpcError);
+    if (rpcError is RpcError) return rpcError;
+    rethrow;
   }
   fail('expected the call to revert');
 }
@@ -93,6 +96,25 @@ void main() {
     );
     expect(await probe.getStored(), BigInt.from(99));
     expect(await probe.getStored(blockNumber: before), isNot(BigInt.from(99)));
+  });
+
+  test('a generated read wraps a revert and decodes the ABI custom error',
+      () async {
+    try {
+      await probe.failWithCustom();
+      fail('expected the call to revert');
+    } on ContractFunctionExecutionError catch (error) {
+      expect(error.functionName, 'failWithCustom');
+      final revert = error.cause as ContractFunctionRevertedError;
+      expect(revert.data!.errorName, 'Nope');
+      expect(revert.data!.args, [BigInt.from(42)]);
+    }
+    try {
+      await probe.failWithReason();
+      fail('expected the call to revert');
+    } on ContractFunctionExecutionError catch (error) {
+      expect((error.cause as ContractFunctionRevertedError).reason, 'boom');
+    }
   });
 
   test('a generated read surfaces a custom error and a revert reason', () async {

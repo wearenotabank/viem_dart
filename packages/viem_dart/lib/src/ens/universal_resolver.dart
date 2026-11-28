@@ -1,12 +1,57 @@
 import 'dart:typed_data';
 
 import '../abi/abi_item.dart';
-import '../abi/function_data.dart';
 import '../abi/human_readable/parse_abi.dart';
 import '../client/client.dart';
 import '../utils/hex.dart';
-import '../actions/public/state_actions.dart'; // for PublicClient.call()
+import '../actions/public/contract_actions.dart'; // for PublicClient.readContract()
+import '../errors/base_error.dart';
+import '../errors/contract_error.dart';
 import 'dns_encode.dart';
+
+/// The errors the Universal Resolver reverts with (viem's
+/// `universalResolverErrors`), passed to `readContract` so a revert is
+/// decoded into [ContractFunctionRevertedError.data]. Not modifiable, as it
+/// is shared by every ENS read. Not part of viem's public API (there it is
+/// module-private).
+final List<AbiError> universalResolverErrors = List.unmodifiable([
+  for (final signature in const [
+    'error DNSDecodingFailed(bytes dns)',
+    'error DNSEncodingFailed(string ens)',
+    'error EmptyAddress()',
+    'error HttpError(uint16 status, string message)',
+    'error InvalidBatchGatewayResponse()',
+    'error ResolverError(bytes errorData)',
+    'error ResolverNotContract(bytes name, address resolver)',
+    'error ResolverNotFound(bytes name)',
+    'error ReverseAddressMismatch(string primary, bytes primaryAddress)',
+    'error UnsupportedResolverProfile(bytes4 selector)',
+  ])
+    parseAbiItem(signature) as AbiError,
+]);
+
+const _nullUniversalResolverErrors = {
+  'HttpError',
+  'ResolverError',
+  'ResolverNotContract',
+  'ResolverNotFound',
+  'ReverseAddressMismatch',
+  'UnsupportedResolverProfile',
+};
+
+/// Whether [error] is one of the Universal Resolver's errors that mean "no
+/// result" rather than a failure (viem's `isNullUniversalResolverError`): a
+/// [ViemError] with a [ContractFunctionRevertedError] in its cause chain
+/// whose decoded error is `HttpError`, `ResolverError`,
+/// `ResolverNotContract`, `ResolverNotFound`, `ReverseAddressMismatch` or
+/// `UnsupportedResolverProfile`. The ENS actions return `null` for these
+/// unless called with `strict: true`. Not part of viem's public API.
+bool isNullUniversalResolverError(Object? error) {
+  if (error is! ViemError) return false;
+  final cause = error.walk((e) => e is ContractFunctionRevertedError);
+  if (cause is! ContractFunctionRevertedError) return false;
+  return _nullUniversalResolverErrors.contains(cause.data?.errorName);
+}
 
 final AbiFunction _resolveWithGateways =
     parseAbiItem(
@@ -29,8 +74,10 @@ final AbiFunction _reverseWithGateways =
 ///
 /// **Known gap**: offchain (CCIP-Read, ENSIP-10 wildcard) resolution isn't
 /// supported — [gateways] defaults to empty, so a name whose resolver
-/// requires an offchain lookup will surface as a revert (an [RpcError]),
-/// not resolve. Everyday onchain-resolvable names (the overwhelming
+/// requires an offchain lookup will surface as a [ContractFunctionExecutionError]
+/// (an undecoded `OffchainLookup` revert, as that error is not in
+/// [universalResolverErrors]), also when `strict` is false, and not resolve.
+/// viem passes a local batch gateway and follows the lookup. Everyday onchain-resolvable names (the overwhelming
 /// majority of registered `.eth` names) are unaffected.
 extension UniversalResolverActions on PublicClient {
   /// The connected chain's `ensUniversalResolver` contract address —
@@ -69,21 +116,16 @@ extension UniversalResolverActions on PublicClient {
     BigInt? blockNumber,
     String blockTag = 'latest',
   }) async {
-    final callData = encodeFunctionData(_resolveWithGateways, [
-      dnsEncodeName(name),
-      data,
-      gateways,
-    ]);
-    final result = await call(
-      to: ensUniversalResolverAddress,
-      data: bytesToHex(callData),
-      blockNumber: blockNumber,
-      blockTag: blockTag,
-    );
-    final decoded = decodeFunctionResult(
-      _resolveWithGateways,
-      hexToBytes(result),
-    );
+    final decoded =
+        await readContract(
+              address: ensUniversalResolverAddress,
+              abi: _resolveWithGateways,
+              args: [dnsEncodeName(name), data, gateways],
+              errors: universalResolverErrors,
+              blockNumber: blockNumber,
+              blockTag: blockTag,
+            )
+            as List<Object?>;
     return (data: decoded[0] as Uint8List, resolver: decoded[1] as String);
   }
 
@@ -100,21 +142,20 @@ extension UniversalResolverActions on PublicClient {
     BigInt? blockNumber,
     String blockTag = 'latest',
   }) async {
-    final callData = encodeFunctionData(_reverseWithGateways, [
-      hexToBytes(address),
-      coinType ?? BigInt.from(60),
-      gateways,
-    ]);
-    final result = await call(
-      to: ensUniversalResolverAddress,
-      data: bytesToHex(callData),
-      blockNumber: blockNumber,
-      blockTag: blockTag,
-    );
-    final decoded = decodeFunctionResult(
-      _reverseWithGateways,
-      hexToBytes(result),
-    );
+    final decoded =
+        await readContract(
+              address: ensUniversalResolverAddress,
+              abi: _reverseWithGateways,
+              args: [
+                hexToBytes(address),
+                coinType ?? BigInt.from(60),
+                gateways,
+              ],
+              errors: universalResolverErrors,
+              blockNumber: blockNumber,
+              blockTag: blockTag,
+            )
+            as List<Object?>;
     return (
       name: decoded[0] as String,
       resolver: decoded[1] as String,

@@ -220,6 +220,7 @@ Method buildGetEventsMethod(
             ..type = refer('String')
             ..defaultTo = literalString('latest').code,
         ),
+        _strictParameter,
       ])
       ..body = Code(
         'final maps = await client.getContractEvents('
@@ -229,14 +230,18 @@ Method buildGetEventsMethod(
         'fromBlockNumber: fromBlockNumber, '
         'fromBlockTag: fromBlockTag, '
         'toBlockNumber: toBlockNumber, '
-        'toBlockTag: toBlockTag);\n'
-        'return maps.map((m) => ${_eventFromMapSource(className, event, mapper)}).toList();',
+        'toBlockTag: toBlockTag, '
+        'strict: strict);\n'
+        'return [for (final m in maps) '
+        '${_hasAllArgs(event).isEmpty ? '' : 'if (${_hasAllArgs(event)}) '}'
+        '${_eventFromMapSource(className, event, mapper)}];',
       ),
   );
 }
 
 /// `watch<Event>Event`: live-log subscription + typed decode, wrapping
-/// `ContractActions.watchContractEvent`.
+/// `ContractActions.watchContractEvent`. It returns the mapped stream itself
+/// (not an `async*` body), so cancelling it reaches the polling loop at once.
 Method buildWatchEventMethod(
   String className,
   AbiEvent event,
@@ -248,7 +253,6 @@ Method buildWatchEventMethod(
   return Method(
     (m) => m
       ..name = 'watch$className'
-      ..modifier = MethodModifier.asyncStar
       ..docs.add('/// Watches for new `${event.name}` events.')
       ..returns = TypeReference(
         (t) => t
@@ -272,18 +276,49 @@ Method buildWatchEventMethod(
             ..type = refer('Duration')
             ..defaultTo = const Code('const Duration(seconds: 4)'),
         ),
+        _strictParameter,
       ])
       ..body = Code(
-        'await for (final m in client.watchContractEvent('
+        'return client.watchContractEvent('
         'address: address, '
         'event: ${_abiEventExprSource(event)}, '
         'args: ${_filterArgsMapSource(filterNames, indexed)}, '
-        'pollingInterval: pollingInterval)) {\n'
-        '  yield ${_eventFromMapSource(className, event, mapper)};\n'
-        '}',
+        'pollingInterval: pollingInterval, '
+        'strict: strict)'
+        '${_hasAllArgs(event).isEmpty ? '' : '.where((m) => ${_hasAllArgs(event)})'}'
+        '.map((m) => ${_eventFromMapSource(className, event, mapper)});',
       ),
   );
 }
+
+/// Every event argument is a non-nullable field of the generated event
+/// class, but a non-strict decode keeps a log that does not fit and leaves
+/// the arguments it could not read out of the map. Such a log cannot become a
+/// typed event, so the generated methods skip it (a `strict: true` call never
+/// returns one). Empty for an event without arguments.
+///
+/// An indexed `bytes`, array or tuple parameter is typed `String` (its topic
+/// hash), but when the log carries no topic for it a non-strict decode reads
+/// the real value from the data (as viem does), which is not a `String`: the
+/// check for such a parameter is the type of the value, so that log is
+/// skipped like the others and the `as String` cast never throws.
+String _hasAllArgs(AbiEvent event) => event.inputs
+    .map(
+      (p) => (p.indexed == true && !isEventTopicValueType(p))
+          ? "m['${p.name}'] is String"
+          : "m.containsKey('${p.name}')",
+    )
+    .join(' && ');
+
+/// The `strict` parameter of the generated `get<Name>Events` and
+/// `watch<Name>Event`; as in viem it defaults to `false`.
+final Parameter _strictParameter = Parameter(
+  (p) => p
+    ..name = 'strict'
+    ..named = true
+    ..type = refer('bool')
+    ..defaultTo = const Code('false'),
+);
 
 /// `{'abiName': ?dartName, ...}` — Dart's null-aware map-entry syntax
 /// (`?value`, entry omitted when the value is null) — only includes a

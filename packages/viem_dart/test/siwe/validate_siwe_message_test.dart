@@ -105,6 +105,20 @@ void main() {
       );
     });
 
+    test(
+      'a message address with a wrong checksum is still accepted (viem: strict false)',
+      () {
+        const wrong = '0xfb6916095ca1df60bB79Ce92cE3Ea74c37c5d359';
+        expect(
+          validateSiweMessage(
+            message: const SiweMessage(address: wrong),
+            address: address,
+          ),
+          isTrue,
+        );
+      },
+    );
+
     test('true when address matches regardless of checksum casing', () {
       const message = SiweMessage(address: address);
       expect(

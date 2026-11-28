@@ -34,7 +34,7 @@ CI (`pub-score` job) runs the dry run and `pana --exit-code-threshold 0`, so it 
 
 ## Versioning
 
-The package is pre-1.0: a minor version may break the API (`0.2.0` after `0.1.0`), a patch version does not. `1.0.0` is a promise of semver stability for every public symbol (about 700 chain definitions, the full transaction matrix, ENS, test actions), so it waits until the surface listed in `docs/viem-mapping.md` has been used by downstream projects on a `0.1.x` release without needing a breaking change.
+The package is pre-1.0: a minor version may break the API (`0.2.0` after `0.1.0`), a patch version does not. `1.0.0` is a promise of semver stability for every public symbol (about 700 chain definitions, the full transaction matrix, ENS, test actions), so it waits until the surface listed in `docs/viem-mapping.md` has been used by downstream projects on a 0.x release without needing a breaking change.
 
 ## Cutting a release
 
@@ -51,8 +51,29 @@ Nothing versions or tags on a push. The steps, in order:
    - Reconcile the generated `## X.Y.Z` section with the hand-written "Unreleased" notes, so entries are not doubled, and leave an empty "Unreleased" above it.
    - Set `viemDartVersion` in `packages/viem_dart/lib/viem_dart.dart` to the same version (`melos version` does not touch it; `test/viem_dart_test.dart` fails if the two differ).
    - Commit (`chore(release): ...`) and run `melos run check`.
+
+   **For `0.2.0` this step is already done on `development`** (pull request #35): `pubspec.yaml`, `viemDartVersion` and both changelogs carry `0.2.0`. Do not run `melos version` on the release branch: it would prepend a second generated `## 0.2.0` section to both changelogs. Cut the branch from `development` once that pull request is merged, run `melos run check`, and go on with step 3.
 3. **Open the release pull request** into `production`. Its body records the security pass (dependency audit, new `unsafe`/foreign-function surface, secrets scan, supply-chain diff since the last release) and a verdict; the maintainer approves it before the merge. Merge with a merge commit.
 4. **Tag on `production`**: run the `Release` workflow (Actions, "Run workflow", branch `production`) with the package and `X.Y.Z`. It checks that `production` carries that version and changelog entry, then creates the tag `viem_dart-vX.Y.Z`. Only this workflow creates tags.
 5. **Back-merge** `production` into `development` (a pull request).
 
-A bug found while gating is fixed on the release branch if small; if it is structural, delete the release branch, fix on `development` and re-cut. A `hotfix/*` branch (from `production`, with a patch bump) merges into `production` and `development` and is tagged the same way. Publishing to pub.dev is a separate, manual step that is not part of this flow.
+A bug found while gating is fixed on the release branch if small; if it is structural, delete the release branch, fix on `development` and re-cut. A `hotfix/*` branch (from `production`, with a patch bump) merges into `production` and `development` and is tagged the same way. Publishing to pub.dev is a separate, manual step that is not part of this flow; see below.
+
+## Publishing to pub.dev
+
+`viem_dart` is published by the verified publisher `cubealgos.de` (Cube Algos UG), never as an uploader's personal account. The package name stays `viem_dart`: a pub.dev name is permanent, so no brand goes into it. Nothing in this repository or its CI publishes; the steps below are the owner's, in this order, once, and then per release.
+
+**Once, before the first publication:**
+
+- [ ] Verify the domain `cubealgos.de` in Google Search Console (a DNS TXT record on the domain).
+- [ ] On pub.dev, create the publisher `cubealgos.de` (pub.dev, "Create publisher"), with the verified Google account.
+- [ ] Add the publisher's members who may upload.
+
+**Per release, after the release is tagged on `production`:**
+
+- [ ] On the tagged commit, `cd packages/viem_dart && dart pub publish --dry-run` reports 0 warnings.
+- [ ] `dart pub publish` in `packages/viem_dart` (it asks for confirmation and publishes under the pub.dev account that runs it).
+- [ ] On the first publication, move the package to the publisher: pub.dev, package admin, "Transfer to publisher" `cubealgos.de`. Later versions then publish under it.
+- [ ] Check the package page: version, licence (MIT), publisher badge, the changelog tab.
+
+`packages/viem_dart_builders` is not published (see above).

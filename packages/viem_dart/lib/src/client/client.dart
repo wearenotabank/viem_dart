@@ -57,16 +57,42 @@ class MulticallBatchConfig {
 class PublicClient {
   /// Creates a [PublicClient] over [transport], with an optional [chain]
   /// and [multicallBatch] config.
-  PublicClient({required this.transport, this.chain, this.multicallBatch})
-    : rpc = RpcClient(transport);
+  ///
+  /// [cacheTime] is how long [PublicActions.getBlockNumber] keeps its answer
+  /// (see the field); it defaults as in viem's `createClient`, from
+  /// [Chain.blockTime].
+  PublicClient({
+    required this.transport,
+    this.chain,
+    this.multicallBatch,
+    Duration? cacheTime,
+  }) : rpc = RpcClient(transport),
+       cacheTime = cacheTime ?? _defaultCacheTime(chain);
 
   final Transport transport;
   final Chain? chain;
   final RpcClient rpc;
+
+  /// How long a fetched block number is reused. Defaults like viem's
+  /// `createClient`: `min(pollingInterval, blockTime / 2)`, where
+  /// `pollingInterval = min(max(blockTime / 2, 500 ms), 4 s)` and the block
+  /// time is [Chain.blockTime], or 12 s without one (so 4 s).
+  final Duration cacheTime;
 
   /// When set, [PublicClient.readContract] (see `contract_actions.dart`)
   /// auto-batches concurrent calls into a single `multicall` instead of
   /// one `eth_call` per call. `null` (the default) sends every call
   /// individually.
   final MulticallBatchConfig? multicallBatch;
+}
+
+/// The default [PublicClient.cacheTime] for [chain], as viem's `createClient`
+/// computes it from the chain's block time (12 s when it has none).
+Duration _defaultCacheTime(Chain? chain) {
+  final blockTime = chain?.blockTime?.inMilliseconds ?? 12000;
+  final half = blockTime ~/ 2;
+  final pollingInterval = half.clamp(500, 4000);
+  return Duration(
+    milliseconds: pollingInterval < half ? pollingInterval : half,
+  );
 }

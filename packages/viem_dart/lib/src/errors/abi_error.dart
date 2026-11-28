@@ -84,3 +84,98 @@ class AbiFunctionSignatureNotFoundError extends ViemError {
 
   final String signature;
 }
+
+/// Thrown by `decodeEventLog` when the log's first topic is not the event's
+/// signature hash (viem's `AbiEventSignatureNotFoundError`, which viem
+/// throws when no event of the ABI matches).
+class AbiEventSignatureNotFoundError extends ViemError {
+  /// Creates an [AbiEventSignatureNotFoundError] for the log's [signature]
+  /// (a `0x`-prefixed topic).
+  AbiEventSignatureNotFoundError({required this.signature})
+    : super(
+        [
+          'Encoded event signature "$signature" not found on ABI.',
+          'Make sure you are using the correct ABI and that the event exists on it.',
+          'You can look up the signature here: https://4byte.sourcify.dev/?q=$signature.',
+        ].join('\n'),
+      );
+
+  /// The topic that matched no event.
+  final String signature;
+}
+
+/// Thrown by a strict `decodeEventLog` when a log has fewer topics than the
+/// event has indexed parameters (viem's `DecodeLogTopicsMismatch`).
+class DecodeLogTopicsMismatchError extends ViemError {
+  /// Creates a [DecodeLogTopicsMismatchError] for the indexed [param] that
+  /// has no topic in a log of [eventName].
+  DecodeLogTopicsMismatchError({required this.eventName, required this.param})
+    : super(
+        'Expected a topic for indexed event parameter '
+        '"${param.name}" on event "$eventName".',
+        metaMessages: [
+          'Pass `strict: false` to decode a log that does not fit the event.',
+        ],
+      );
+
+  final String eventName;
+  final AbiParameter param;
+}
+
+/// Thrown by a strict `decodeEventLog` when a log's data is missing or too
+/// short for the event's non-indexed parameters (viem's
+/// `DecodeLogDataMismatch`).
+class DecodeLogDataMismatchError extends ViemError {
+  /// Creates a [DecodeLogDataMismatchError] for [eventName], whose [params]
+  /// do not fit [size] bytes of data.
+  DecodeLogDataMismatchError({
+    required this.eventName,
+    required this.params,
+    required this.size,
+  }) : super(
+         'Data size of $size bytes is too small for non-indexed event '
+         'parameters of "$eventName".',
+         metaMessages: [
+           'Params: (${params.map((p) => '${p.type} ${p.name}').join(', ')})',
+           'Pass `strict: false` to decode a log that does not fit the event.',
+         ],
+       );
+
+  final String eventName;
+  final List<AbiParameter> params;
+  final int size;
+}
+
+/// Thrown decoding revert data whose 4-byte [signature] matches no error of
+/// the ABI that was given (viem's `AbiErrorSignatureNotFoundError`).
+class AbiErrorSignatureNotFoundError extends ViemError {
+  /// Creates an [AbiErrorSignatureNotFoundError] for [signature] (a `0x`
+  /// prefixed 4-byte selector); [cause] is the error that carried the data.
+  AbiErrorSignatureNotFoundError(this.signature, {super.cause})
+    : super(
+        'Encoded error signature "$signature" not found on ABI.',
+        metaMessages: [
+          'Make sure you are using the correct ABI and that the error exists on it.',
+          'You can look up the decoded signature here: https://4byte.sourcify.dev/?q=$signature.',
+        ],
+      );
+
+  /// The `0x`-prefixed 4-byte selector that was not found.
+  final String signature;
+}
+
+/// Thrown by `decodeAbiParameters` when the decoded `bytes` and `string`
+/// values together exceed 32 times the size of the input (viem's
+/// `AbiDecodingSizeLimitExceededError`), as happens when offsets share or
+/// overlap tails.
+class AbiDecodingSizeLimitExceededError extends ViemError {
+  /// Creates an [AbiDecodingSizeLimitExceededError] for a [limit] in bytes.
+  AbiDecodingSizeLimitExceededError({required this.limit})
+    : super(
+        'Decoded `bytes` and `string` values exceed the size limit of '
+        '$limit bytes.',
+      );
+
+  /// The limit in bytes.
+  final int limit;
+}

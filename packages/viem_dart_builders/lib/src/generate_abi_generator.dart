@@ -70,6 +70,7 @@ String generateContractSource(String baseName, List<AbiItem> abiItems) {
     functions: functions,
     events: events,
     typeMapper: mapper,
+    errors: abiItems.whereType<AbiError>().toList(),
   );
   final hasWriteFunctions = functions.any(
     (f) => f.stateMutability == 'payable' || f.stateMutability == 'nonpayable',
@@ -79,6 +80,7 @@ String generateContractSource(String baseName, List<AbiItem> abiItems) {
           className: baseName,
           functions: functions,
           typeMapper: mapper,
+          errors: abiItems.whereType<AbiError>().toList(),
         )
       : null;
 
