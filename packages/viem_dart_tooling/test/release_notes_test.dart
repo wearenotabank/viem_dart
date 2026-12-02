@@ -32,8 +32,10 @@ void main() {
         expect(notes, contains('regenerate every `@GenerateAbi` output'));
       });
 
-      test('records the change of licence holder', () {
+      test('records the change to Apache-2.0 and the holder', () {
         expect(notes, contains('copyright Cube Algos UG'));
+        expect(notes, contains('Apache-2.0 from this version'));
+        expect(notes, contains('Version 0.1.0 remains MIT'));
       });
     });
   }

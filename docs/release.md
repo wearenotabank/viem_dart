@@ -74,6 +74,6 @@ A bug found while gating is fixed on the release branch if small; if it is struc
 - [ ] On the tagged commit, `cd packages/viem_dart && dart pub publish --dry-run` reports 0 warnings.
 - [ ] `dart pub publish` in `packages/viem_dart` (it asks for confirmation and publishes under the pub.dev account that runs it).
 - [ ] On the first publication, move the package to the publisher: pub.dev, package admin, "Transfer to publisher" `cubealgos.de`. Later versions then publish under it.
-- [ ] Check the package page: version, licence (MIT), publisher badge, the changelog tab.
+- [ ] Check the package page: version, licence (Apache-2.0), publisher badge, the changelog tab.
 
 `packages/viem_dart_builders` is not published (see above).

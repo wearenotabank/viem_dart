@@ -1,6 +1,6 @@
 # Third-party notices
 
-viem_dart is licensed under the MIT License (see [LICENSE](LICENSE)). It contains,
+viem_dart is licensed under the Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); version 0.1.0 was published under the MIT License and stays under it. It contains,
 or is derived from, the third-party work listed here, each under its own licence.
 The licence text of each is reproduced in full below, as those licences require.
 
