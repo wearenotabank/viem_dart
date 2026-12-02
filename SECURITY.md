@@ -5,17 +5,21 @@ encoding and decoding for EVM wallets and clients) and the code generator in
 `packages/viem_dart_builders/`. It is an open-source library under the Apache-2.0 licence,
 maintained by the [wearenotabank](https://github.com/wearenotabank) organisation.
 
+`viem_dart` is free and open-source software, and its maintaining company, Cube Algos UG
+(haftungsbeschränkt), is its open-source software steward within the meaning of Regulation (EU)
+2024/2847 (the Cyber Resilience Act). Security reports are handled on a best-effort basis.
+
 ## Supported versions
 
-A vulnerability is fixed in the versions below and in nothing older.
+When a fix is made, it is made for the versions below and for nothing older. A fix is not
+guaranteed.
 
-| What | Which versions get a fix |
+| What | Which versions receive a fix, when one is made |
 | --- | --- |
 | `viem_dart` (tag `viem_dart-vX.Y.Z`) | the latest release, and the latest release of the previous minor version |
 | `viem_dart_builders` | the same release train as `viem_dart` |
 
-The latest release is `0.2.0` (see [`CHANGELOG.md`](packages/viem_dart/CHANGELOG.md)). The table
-applies from the next minor version on; until then, `0.2.0` and the latest commit on `development` are fixed.
+Until the next minor version, a fix is made for the latest commit on `development`.
 
 ## Report a vulnerability privately
 
@@ -41,13 +45,20 @@ report. Use throwaway test keys.
 
 ## What to expect
 
-- **Acknowledgement within 72 hours** of your report being submitted.
-- Then validation, scoping, a fix and a disclosure date agreed with you. What happens after your
+- Best effort: **no response time and no deadline is promised.**
+- Validation and scoping, and, where a fix is made, a disclosure date agreed with you. What happens after your
   report, and how a fix and an advisory reach people, is in
   [`docs/vulnerability-policy.md`](docs/vulnerability-policy.md).
 - Credit in the advisory and the release notes **only if you agree** (Art. 6(1)(a) GDPR). You can
   withdraw that consent at any time by writing on the advisory; what was published until then remains lawful.
+- Coordinated disclosure, and an advisory and a CVE once a fix is released.
 - **No bounty.** There is no bug bounty or other payment for a report.
+
+## Reports to authorities
+
+From 11 December 2027 the Regulation requires an open-source software steward to report an
+actively exploited vulnerability, and it is then reported through the single reporting platform
+(Art. 24 and Art. 14(1)). Before that date a report may be made voluntarily (Art. 15).
 
 ## Good-faith research
 

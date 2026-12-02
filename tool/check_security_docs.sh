@@ -1,7 +1,7 @@
 #!/bin/sh
 # Docs guard: SECURITY.md and docs/vulnerability-policy.md state the reporting
-# route (GitHub private vulnerability reporting), the acknowledgement time,
-# coordinated disclosure, consent-based credit (Art. 6(1)(a) GDPR), advisories
+# route (GitHub private vulnerability reporting), the best-effort policy with no
+# response time or deadline, the steward role, coordinated disclosure, consent-based credit (Art. 6(1)(a) GDPR), advisories
 # and no bounty, and name no e-mail address. Wired into `melos run check:docs`.
 
 cd "$(dirname "$0")/.." || exit 2
@@ -14,7 +14,12 @@ for f in SECURITY.md docs/vulnerability-policy.md; do
   # The reporting route is GitHub's private channel, so no address may appear.
   others="$(grep -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$f" | sort -u)"
   [ -z "$others" ] || fail "$f names an e-mail address: $others"
-  grep -q "72 hours" "$f" || fail "$f does not state the 72-hour acknowledgement time"
+  grep -q -i 'best effort\|best-effort' "$f" || fail "$f does not state the best-effort policy"
+  grep -q 'no response time and no deadline' "$f" || fail "$f does not state that no response time or deadline is promised"
+  grep -q 'steward' "$f" || fail "$f does not name the open-source software steward role"
+  grep -q '11 December 2027' "$f" || fail "$f does not give the date 11 December 2027 for reports to authorities"
+  # No response time, deadline, support promise or manufacturer role may come back.
+  ! grep -n -i -E '[0-9]+[- ]hours?\b|within [0-9]+ (hours|days)|support period|manufacturer|no legal duty' "$f" || fail "$f promises a response time or deadline, or names a role the policy does not hold"
   grep -q 'Art. 6(1)(a) GDPR' "$f" || fail "$f does not tie credit to consent (Art. 6(1)(a) GDPR)"
   grep -q -i 'no bounty' "$f" || fail "$f does not state there is no bounty"
 done
