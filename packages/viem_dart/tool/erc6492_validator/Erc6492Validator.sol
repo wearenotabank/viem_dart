@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.24;
 
 // Deployless validator for ERC-6492 signatures, written from the ERC-6492

@@ -16,6 +16,15 @@ Pre-1.0 and under active development: the current version is `0.2.0`, and
 [viem's documentation](https://viem.sh) is the best reference for how an
 action or utility is meant to behave.
 
+## Licence and notice
+
+viem_dart is licensed under the [Apache License 2.0](./LICENSE) (see [NOTICE](./NOTICE)). Version 0.1.0 was
+published under the MIT License and stays under it. The copyright and licence text of viem, which this library
+ports, are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+
+The software is not offered to persons listed under EU sanctions, or to persons in Russia or Belarus. There is no
+private, paid or individual support: questions are answered through the public documentation only.
+
 ## Source of truth
 
 **This GitHub repository is the source of truth** for the code, issues and

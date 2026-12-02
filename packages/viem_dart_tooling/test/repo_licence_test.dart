@@ -4,24 +4,35 @@ import 'package:test/test.dart';
 import 'package:viem_dart_tooling/src/licence_policy.dart';
 import 'package:viem_dart_tooling/src/workspace.dart';
 
-/// The repository's own licence files: viem_dart is MIT, held by Cube Algos UG,
+/// The repository's own licence files: viem_dart is Apache-2.0 (0.1.0 was MIT), held by Cube Algos UG,
 /// and every directory that carries third-party material says so in
 /// `THIRD_PARTY_NOTICES.md` with the upstream licence text.
 void main() {
   final root = findWorkspaceRoot(Directory.current);
   String read(String path) => File('${root.path}/$path').readAsStringSync();
 
-  test('LICENSE is the MIT licence, held by Cube Algos UG and viem', () {
-    final licence = read('LICENSE');
-    expect(classifyLicenceText(licence), {'MIT'});
-    expect(
-      licence,
-      contains('Copyright (c) 2026 Cube Algos UG (haftungsbeschränkt)'),
-    );
-    expect(licence, isNot(contains('The viem_dart authors')));
-    // viem is ported, so its notice stays next to ours.
-    expect(licence, contains('Copyright (c) 2023-present weth, LLC'));
-  });
+  test(
+    'LICENSE is the unmodified Apache-2.0 text, NOTICE names the holder',
+    () {
+      final licence = read('LICENSE');
+      expect(classifyLicenceText(licence), {'Apache-2.0'});
+      // The text is the standard one, without a clause of ours.
+      expect(
+        licence,
+        startsWith('                                 Apache License'),
+      );
+      expect(licence, contains('END OF TERMS AND CONDITIONS'));
+      expect(licence, isNot(contains('Cube Algos')));
+      final notice = read('NOTICE');
+      expect(
+        notice,
+        contains('Copyright 2026 Cube Algos UG (haftungsbeschränkt)'),
+      );
+      // viem is ported, so its notice stays in the repository.
+      expect(notice, contains('Copyright (c) 2023-present weth, LLC'));
+      expect(read('packages/viem_dart/NOTICE'), notice);
+    },
+  );
 
   test(
     'the published package ships the same LICENSE and notices as the root',

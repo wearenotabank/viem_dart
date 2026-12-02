@@ -2,7 +2,7 @@
 
 This policy covers `viem_dart`: the Dart package in `packages/viem_dart/` (signing, hashing,
 encoding and decoding for EVM wallets and clients) and the code generator in
-`packages/viem_dart_builders/`. It is an open-source library under the MIT licence,
+`packages/viem_dart_builders/`. It is an open-source library under the Apache-2.0 licence,
 maintained by the [wearenotabank](https://github.com/wearenotabank) organisation.
 
 ## Supported versions

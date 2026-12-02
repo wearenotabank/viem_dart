@@ -103,9 +103,7 @@ A failing call, write, multicall or ENS read now throws viem's wrapper errors, a
 
 - `examples/flutter_example` now imports `package:material_ui/material_ui.dart` instead of the deprecated `package:flutter/material.dart` and needs Flutter 3.47.0 or newer.
 
-- Licence: MIT, copyright Cube Algos UG (haftungsbeschränkt), with viem's
-  copyright notice (MIT, wevm) kept in `LICENSE`. Before this, `LICENSE` named
-  "The viem_dart authors".
+- Licence: Apache-2.0 from this version (a patent grant is explicit); `LICENSE` is the unmodified Apache License 2.0 text and `NOTICE` names the copyright holder, copyright Cube Algos UG (haftungsbeschränkt). Version 0.1.0 remains MIT, as published. viem's copyright and MIT licence text stay in `THIRD_PARTY_NOTICES.md`. The README now states who the software is not offered to and how support works.
 
 ## 2026-10-05
 

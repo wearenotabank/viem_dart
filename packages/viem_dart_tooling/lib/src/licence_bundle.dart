@@ -50,7 +50,7 @@ String buildLicenceBundle({
     ..writeln('Third-party licences of $rootName $rootVersion')
     ..writeln()
     ..writeln(
-      '$rootName is licensed under the MIT License (see LICENSE). This file '
+      '$rootName is licensed under the Apache License 2.0 (see LICENSE). This file '
       'reproduces the licence text of the material it contains and of the '
       '${sorted.length} packages it depends on at run time.',
     )
